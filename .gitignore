@@ -1,0 +1,30 @@
+# Dependencies
+node_modules/
+.pnp/
+.pnp.js
+
+# Next.js build output
+.next/
+out/
+build/
+next-env.d.ts
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+
+# Testing and tooling
+coverage/
+playwright-report/
+test-results/
+playwright/.cache/
+
+# Editor and OS files
+.idea/
+.vscode/
+*.swp
+.DS_Store
+
+# Logs
+*.log

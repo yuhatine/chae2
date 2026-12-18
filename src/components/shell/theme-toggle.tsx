@@ -1,0 +1,36 @@
+'use client'
+
+import { useTranslations } from 'next-intl'
+import { usePreferencesStore, type ThemeSetting } from '@/state/preferences'
+
+const sequence: ThemeSetting[] = ['system', 'light', 'dark']
+
+export function ThemeToggle({ className }: { className?: string }) {
+  const t = useTranslations('common')
+  const theme = usePreferencesStore((state) => state.theme)
+  const update = usePreferencesStore((state) => state.update)
+  const label =
+    theme === 'light' ? t('themeLight') : theme === 'dark' ? t('themeDark') : t('themeSystem')
+
+  const cycle = () => {
+    const index = sequence.indexOf(theme)
+    const next = sequence[(index + 1) % sequence.length] ?? 'system'
+    update({ theme: next })
+  }
+
+  return (
+    <button
+      type="button"
+      onClick={cycle}
+      className={`inline-flex min-h-9 items-center gap-2 rounded-sm px-2 text-sm text-muted-foreground hover:bg-surface-alt hover:text-foreground ${className ?? ''}`}
+      aria-label={`${t('theme')}: ${label}`}
+      title={`${t('theme')}: ${label}`}
+    >
+      <span
+        aria-hidden="true"
+        className="inline-block h-2.5 w-2.5 rounded-full border border-current"
+      />
+      <span>{label}</span>
+    </button>
+  )
+}
