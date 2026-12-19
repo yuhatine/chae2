@@ -73,7 +73,7 @@ export function PrivacySection({ locale }: { locale: string }) {
         </p>
       </SettingRow>
 
-      <SettingRow label={t('privacy')} description={t('privacyDescription')}>
+      <SettingRow label={t('privacy')}>
         <p className="text-sm text-muted-foreground">{common('localOnly')}</p>
       </SettingRow>
 

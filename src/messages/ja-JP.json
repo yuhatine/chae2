@@ -218,7 +218,8 @@
     "refreshSkipped": "最近確認済みです。次のバックグラウンド更新は {time} から可能です。",
     "manualRefresh": "今すぐ確認",
     "noNew": "新しいチャプターなし",
-    "savedOn": "{date} に保存"
+    "savedOn": "{date} に保存",
+    "dataTitle": "ライブラリデータ"
   },
   "reader": {
     "backToSeries": "シリーズに戻る",

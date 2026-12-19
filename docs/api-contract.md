@@ -6,8 +6,10 @@ routes and fields listed here.
 
 ## Origin and transport
 
-- API base URL is configuration: server-side `API_BASE_URL` (private or internal
-  address), browser-visible `NEXT_PUBLIC_API_BASE_URL` for image URLs.
+- API base URL is configuration: server-side `API_BASE_URL` only (private or
+  internal address). The browser never receives the API origin: JSON flows
+  through Chae's same-origin `/api/comic/v1/*` proxy route, and images through
+  the same-origin `/cdn-img/proxy/{hash}` image gateway.
 - Success envelope: `{"ok": true, "data": ...}`.
 - Error envelope: `{"ok": false, "requestId"?: string, "error": {"code": string, "message": string}}`.
 - Rate limit: 60 requests per minute per resolved client IP, fixed one-minute
@@ -21,9 +23,10 @@ routes and fields listed here.
 - CORS defaults are restrictive; the browser never calls the API cross-origin.
   JSON data goes through Chae's same-origin `/api/comic/v1/*` route handler.
 - Image URLs returned by the API are relative paths of the form
-  `/cdn-img/proxy/{hash}`. Chae resolves them against `NEXT_PUBLIC_API_BASE_URL`
-  and rejects any other path. The browser requests images from the API origin
-  only; CDN hosts are never referenced.
+  `/cdn-img/proxy/{hash}`. Chae serves that same path from its own origin and
+  streams bytes from the configured API image proxy. Absolute URLs, CDN hosts,
+  and any other path are rejected. The browser only requests Chae's origin for
+  images; CDN hosts are never referenced.
 
 ## Endpoints
 

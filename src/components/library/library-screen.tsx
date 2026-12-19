@@ -6,7 +6,7 @@ import { Link } from '@/i18n/navigation'
 import { useLibraryStore, sortLibraryRecords } from '@/state/library'
 import { runLibraryRefresh } from '@/lib/library/refresh'
 import { hasNewChapter, parseLibraryExport, serializeLibraryExport } from '@/db/library-schema'
-import { clearProgress } from '@/db/progress'
+import { clearProgress, getProgressBySeries, type ReadingProgress } from '@/db/progress'
 import { formatDate, formatTime } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { CoverImage } from '@/components/series/cover-image'
@@ -48,7 +48,18 @@ export function LibraryScreen({ locale }: { locale: string }) {
   }
   const [confirmReset, setConfirmReset] = useState(false)
   const [notice, setNotice] = useState<string | null>(null)
+  const [progressBySeries, setProgressBySeries] = useState<Record<string, ReadingProgress>>({})
   const importInput = useRef<HTMLInputElement>(null)
+
+  useEffect(() => {
+    let active = true
+    void getProgressBySeries(items.map((item) => item.id)).then((result) => {
+      if (active) setProgressBySeries(result)
+    })
+    return () => {
+      active = false
+    }
+  }, [items])
 
   const remove = async (id: string) => {
     await useLibraryStore.getState().remove(id)
@@ -152,6 +163,10 @@ export function LibraryScreen({ locale }: { locale: string }) {
         <ul className="mt-2">
           {items.map((record) => {
             const latest = record.latestChapter
+            const progress = progressBySeries[record.id]
+            const continueHref = progress
+              ? `/reader/${record.id}/${progress.chapterId}`
+              : `/series/${record.id}`
             return (
               <li
                 key={record.id}
@@ -185,6 +200,9 @@ export function LibraryScreen({ locale }: { locale: string }) {
                   </p>
                   <p className="mt-1 text-xs text-muted-foreground">
                     {latest?.number ? t('chapter', { number: latest.number }) : t('noProgress')}
+                    {progress
+                      ? ` · ${t('progress', { page: progress.page, total: progress.totalPages })}`
+                      : ''}
                     {record.lastCheckedAt
                       ? ` · ${t('lastUpdated', {
                           date: formatDate(record.lastCheckedAt, locale) ?? ''
@@ -198,10 +216,10 @@ export function LibraryScreen({ locale }: { locale: string }) {
 
                 <div className="col-span-2 flex flex-wrap items-center gap-2 sm:col-span-1 sm:justify-end">
                   <Link
-                    href={`/series/${record.id}`}
+                    href={continueHref}
                     className="inline-flex min-h-9 items-center rounded-sm border border-border-strong px-3 text-sm hover:bg-surface-alt"
                   >
-                    {t('continue')}
+                    {progress ? t('continue') : t('openSeries')}
                   </Link>
                   <button
                     type="button"
@@ -219,7 +237,7 @@ export function LibraryScreen({ locale }: { locale: string }) {
       )}
 
       <section className="mt-10 border-t border-border pt-6">
-        <h2 className="font-display text-xl">{t('title')}</h2>
+        <h2 className="font-display text-xl">{t('dataTitle')}</h2>
         <p className="mt-1 text-sm text-muted-foreground">{t('exportHint')}</p>
         <div className="mt-4 flex flex-wrap gap-2">
           <Button variant="secondary" onClick={exportLibrary} disabled={items.length === 0}>

@@ -63,13 +63,14 @@ export function ChakraRangeSlider({
           <Slider.Thumb
             index={0}
             className="h-4 w-4 rounded-full border border-border-strong bg-surface shadow-sm"
-          />
+          >
+            <Slider.HiddenInput />
+          </Slider.Thumb>
           <Slider.ValueText className="tabular min-w-8 text-right text-xs text-muted-foreground">
             {value}
             {valueSuffix ?? ''}
           </Slider.ValueText>
         </Slider.Control>
-        <Slider.HiddenInput />
       </Slider.Root>
     </ChakraProvider>
   )

@@ -147,9 +147,6 @@ export function ReaderControls({
                   ) : null}
                 </div>
               </div>
-              <p className="mt-1 text-xs text-muted-foreground">
-                {t('speed')}: {speed}
-              </p>
             </div>
           ) : null}
 
@@ -163,6 +160,7 @@ export function ReaderControls({
             <Switch
               checked={pinchZoom}
               onCheckedChange={(checked) => update({ pinchZoom: checked })}
+              aria-label={t('pinchZoom')}
             />
           </div>
 
@@ -195,12 +193,13 @@ export function ReaderControls({
             <div>
               <p className="text-sm font-medium">{common('dataSaver')}</p>
               <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
-                {t('dataSaver')}
+                {settingsT('dataSaverDescription')}
               </p>
             </div>
             <Switch
               checked={dataSaver}
               onCheckedChange={(checked) => update({ dataSaver: checked })}
+              aria-label={common('dataSaver')}
             />
           </div>
 

@@ -4,7 +4,7 @@ import { Link } from '@/i18n/navigation'
 export default async function NotFound() {
   const t = await getTranslations('errors')
   return (
-    <div className="container-content py-16">
+    <main id="main" className="container-content py-16">
       <div className="mx-auto max-w-xl">
         <p className="font-display text-5xl text-accent">404</p>
         <h1 className="mt-2 font-display text-3xl">{t('notFoundTitle')}</h1>
@@ -16,6 +16,6 @@ export default async function NotFound() {
           {t('goHome')}
         </Link>
       </div>
-    </div>
+    </main>
   )
 }

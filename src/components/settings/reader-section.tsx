@@ -88,7 +88,11 @@ export function ReaderSection() {
       </SettingRow>
 
       <SettingRow label={t('pinchZoom')} description={t('pinchZoomDescription')}>
-        <Switch checked={pinchZoom} onCheckedChange={(checked) => update({ pinchZoom: checked })} />
+        <Switch
+          checked={pinchZoom}
+          onCheckedChange={(checked) => update({ pinchZoom: checked })}
+          aria-label={t('pinchZoom')}
+        />
       </SettingRow>
 
       <SettingRow label={t('keyboardHelp')} description={t('keyboardHelpDescription')}>

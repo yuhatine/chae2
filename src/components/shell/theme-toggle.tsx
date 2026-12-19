@@ -3,11 +3,12 @@
 import { useTranslations } from 'next-intl'
 import { usePreferencesStore, type ThemeSetting } from '@/state/preferences'
 
-const sequence: ThemeSetting[] = ['system', 'light', 'dark']
+const sequence: ThemeSetting[] = ['light', 'dark', 'system']
 
 export function ThemeToggle({ className }: { className?: string }) {
   const t = useTranslations('common')
   const theme = usePreferencesStore((state) => state.theme)
+  const hydrated = usePreferencesStore((state) => state.hydrated)
   const update = usePreferencesStore((state) => state.update)
   const label =
     theme === 'light' ? t('themeLight') : theme === 'dark' ? t('themeDark') : t('themeSystem')
@@ -22,6 +23,7 @@ export function ThemeToggle({ className }: { className?: string }) {
     <button
       type="button"
       onClick={cycle}
+      disabled={!hydrated}
       className={`inline-flex min-h-9 items-center gap-2 rounded-sm px-2 text-sm text-muted-foreground hover:bg-surface-alt hover:text-foreground ${className ?? ''}`}
       aria-label={`${t('theme')}: ${label}`}
       title={`${t('theme')}: ${label}`}

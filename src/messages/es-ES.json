@@ -218,7 +218,8 @@
     "refreshSkipped": "Comprobada recientemente. La próxima actualización en segundo plano estará disponible a las {time}.",
     "manualRefresh": "Comprobar ahora",
     "noNew": "Sin capítulos nuevos",
-    "savedOn": "Guardado {date}"
+    "savedOn": "Guardado {date}",
+    "dataTitle": "Datos de la biblioteca"
   },
   "reader": {
     "backToSeries": "Volver a la serie",

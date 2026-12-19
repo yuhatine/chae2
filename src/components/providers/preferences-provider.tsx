@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect } from 'react'
+import { MotionConfig } from 'motion/react'
 import { usePreferencesStore } from '@/state/preferences'
 
 /**
@@ -54,5 +55,9 @@ export function PreferencesProvider({ children }: { children: React.ReactNode })
     return () => media.removeEventListener('change', listener)
   }, [theme, surface, contrast, reducedMotion, textScale])
 
-  return <>{children}</>
+  return (
+    <MotionConfig reducedMotion={reducedMotion === 'always' ? 'always' : 'user'}>
+      {children}
+    </MotionConfig>
+  )
 }

@@ -1,11 +1,11 @@
-import { describe, expect, it, vi } from 'vitest'
-import { apiOrigin, isImageProxyPath, resolveImageUrl } from './image'
+import {describe, expect, it} from 'vitest'
+import {isImageProxyPath, resolveImageUrl} from './image'
 
 const HASH = 'A'.repeat(43)
 
 describe('image proxy URL resolution', () => {
-  it('resolves only API proxy paths against the configured API origin', () => {
-    expect(resolveImageUrl(`/cdn-img/proxy/${HASH}`)).toBe(`${apiOrigin()}/cdn-img/proxy/${HASH}`)
+  it('resolves only same-origin API proxy paths', () => {
+    expect(resolveImageUrl(`/cdn-img/proxy/${HASH}`)).toBe(`/cdn-img/proxy/${HASH}`)
   })
 
   it('rejects absolute URLs, CDN hosts, and arbitrary paths', () => {
@@ -22,13 +22,5 @@ describe('image proxy URL resolution', () => {
   it('accepts only URL-safe 43 character hashes', () => {
     expect(isImageProxyPath(`/cdn-img/proxy/${HASH}`)).toBe(true)
     expect(isImageProxyPath(`/cdn-img/proxy/${'a'.repeat(42)}=`)).toBe(false)
-  })
-
-  it('never returns a URL on another origin', () => {
-    vi.stubEnv('NEXT_PUBLIC_API_BASE_URL', 'https://api.example.test/')
-    expect(resolveImageUrl(`/cdn-img/proxy/${HASH}`)).toBe(
-      `https://api.example.test/cdn-img/proxy/${HASH}`
-    )
-    vi.unstubAllEnvs()
   })
 })

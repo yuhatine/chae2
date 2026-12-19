@@ -120,7 +120,6 @@ export async function PopularList({ items, locale }: { items: Series[]; locale: 
   return (
     <section>
       <SectionHeading
-        kicker={t('popular')}
         title={t('popular')}
         actionHref="/popular"
         actionLabel={t('viewPopular')}
@@ -177,7 +176,6 @@ export async function LatestList({ items, locale }: { items: Series[]; locale: s
   return (
     <section>
       <SectionHeading
-        kicker={t('latest')}
         title={t('latest')}
         actionHref="/search?sort=latest&sort_order=desc"
         actionLabel={t('browseCatalog')}

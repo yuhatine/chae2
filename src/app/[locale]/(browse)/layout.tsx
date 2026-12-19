@@ -6,7 +6,7 @@ export default function BrowseLayout({ children }: { children: ReactNode }) {
   return (
     <>
       <SiteHeader />
-      {children}
+      <main id="main">{children}</main>
       <SiteFooter />
     </>
   )

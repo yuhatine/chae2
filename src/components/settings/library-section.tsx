@@ -41,6 +41,7 @@ export function LibrarySection({ locale }: { locale: string }) {
         <Switch
           checked={autoRefresh}
           onCheckedChange={(checked) => update({ libraryAutoRefresh: checked })}
+          aria-label={t('backgroundRefresh')}
         />
       </SettingRow>
 

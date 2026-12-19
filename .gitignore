@@ -28,3 +28,7 @@ playwright/.cache/
 
 # Logs
 *.log
+
+# Local visual review artifacts
+artifacts/
+tsconfig.tsbuildinfo

@@ -71,7 +71,7 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
               {skip('skipToContent')}
             </a>
             <OfflineBanner />
-            <main id="main">{children}</main>
+            {children}
           </PreferencesProvider>
         </NextIntlClientProvider>
       </body>

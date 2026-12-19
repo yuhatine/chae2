@@ -65,7 +65,6 @@ export default async function DiscoverPage({ params }: DiscoverPageProps) {
       )}
 
       <DiscoveryGrid
-        kicker={t('recommendations')}
         title={t('recommendations')}
         items={data.recommendations}
         href="/recommendations"
@@ -76,7 +75,7 @@ export default async function DiscoverPage({ params }: DiscoverPageProps) {
 
       <PopularList items={data.popularDaily} locale={locale} />
 
-      <DiscoveryGrid kicker={t('projects')} title={t('projects')} items={data.projects} />
+      <DiscoveryGrid title={t('projects')} items={data.projects} />
 
       <LatestList items={data.latestUpdates} locale={locale} />
     </div>

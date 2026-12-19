@@ -23,7 +23,11 @@ export function DataSection() {
   return (
     <div>
       <SettingRow label={common('dataSaver')} description={t('dataSaverDescription')}>
-        <Switch checked={dataSaver} onCheckedChange={(checked) => update({ dataSaver: checked })} />
+        <Switch
+          checked={dataSaver}
+          onCheckedChange={(checked) => update({ dataSaver: checked })}
+          aria-label={common('dataSaver')}
+        />
       </SettingRow>
 
       <SettingRow

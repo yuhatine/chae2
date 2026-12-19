@@ -218,7 +218,8 @@
     "refreshSkipped": "Checked recently. Next background refresh is available at {time}.",
     "manualRefresh": "Check now",
     "noNew": "No new chapters",
-    "savedOn": "Saved {date}"
+    "savedOn": "Saved {date}",
+    "dataTitle": "Library data"
   },
   "reader": {
     "backToSeries": "Back to series",

@@ -218,7 +218,8 @@
     "refreshSkipped": "Baru saja diperiksa. Penyegaran latar belakang berikutnya tersedia pukul {time}.",
     "manualRefresh": "Periksa sekarang",
     "noNew": "Tidak ada bab baru",
-    "savedOn": "Disimpan {date}"
+    "savedOn": "Disimpan {date}",
+    "dataTitle": "Data pustaka"
   },
   "reader": {
     "backToSeries": "Kembali ke seri",
