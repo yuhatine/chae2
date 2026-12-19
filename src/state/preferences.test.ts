@@ -26,9 +26,9 @@ describe('normalizePreferences', () => {
     expect(result.refreshIntervalMinutes).toBe(DEFAULT_PREFERENCES.refreshIntervalMinutes)
   })
 
-  it('defaults to Monochrome Brutalism and migrates older payloads', () => {
-    expect(DEFAULT_PREFERENCES.visualStyle).toBe('brutal')
-    expect(normalizePreferences({}).visualStyle).toBe('brutal')
+  it('defaults to Monochrome and migrates older payloads', () => {
+    expect(DEFAULT_PREFERENCES.visualStyle).toBe('monochrome')
+    expect(normalizePreferences({}).visualStyle).toBe('monochrome')
 
     const legacyV1 = {
       theme: 'dark',
@@ -38,15 +38,15 @@ describe('normalizePreferences', () => {
       dataSaver: true
     }
     const migrated = normalizePreferences(legacyV1)
-    expect(migrated.visualStyle).toBe('brutal')
+    expect(migrated.visualStyle).toBe('monochrome')
     expect(migrated.theme).toBe('dark')
     expect(migrated.surface).toBe('ink')
     expect(migrated.textScale).toBe(112.5)
     expect(migrated.readerLayout).toBe('paged')
     expect(migrated.dataSaver).toBe(true)
 
-    expect(normalizePreferences({ visualStyle: 'classic' }).visualStyle).toBe('classic')
-    expect(normalizePreferences({ visualStyle: 'unknown' }).visualStyle).toBe('brutal')
+    expect(normalizePreferences({ visualStyle: 'neobrutalism' }).visualStyle).toBe('neobrutalism')
+    expect(normalizePreferences({ visualStyle: 'unknown' }).visualStyle).toBe('monochrome')
   })
 
   it('keeps data-safe defaults', () => {

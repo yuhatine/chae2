@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { spawn, type ChildProcess } from 'node:child_process'
 import { FIXTURE_CHAPTER_ID, FIXTURE_SERIES_ID, libraryFixtureItems } from './fixtures/visual.mjs'
 
-type Style = 'brutal' | 'classic'
+type Style = 'monochrome' | 'neobrutalism'
 
 const APP = 'http://127.0.0.1:3100'
 const FIXTURE_API = 'http://127.0.0.1:8099'
@@ -85,10 +85,19 @@ async function snapshot(page: Page, name: string) {
       const rect = image.getBoundingClientRect()
       return rect.top < window.innerHeight && rect.bottom > 0
     })
-    return images.every((image) => image.complete)
+    return images.every((image) => image.complete && image.naturalWidth > 0)
   })
-  await page.evaluate(() => window.scrollTo(0, 0))
-  await page.waitForTimeout(250)
+  await page.evaluate(async () => {
+    window.scrollTo(0, 0)
+    const images = Array.from(document.images).filter((image) => {
+      const rect = image.getBoundingClientRect()
+      return rect.top < window.innerHeight && rect.bottom > 0
+    })
+    await Promise.all(
+      images.map((image) => (image.decode ? image.decode().catch(() => undefined) : undefined))
+    )
+  })
+  await page.waitForTimeout(400)
   await expect(page).toHaveScreenshot(name, {
     animations: 'disabled',
     caret: 'hide',
@@ -96,7 +105,7 @@ async function snapshot(page: Page, name: string) {
   })
 }
 
-for (const style of ['brutal', 'classic'] as const) {
+for (const style of ['monochrome', 'neobrutalism'] as const) {
   for (const viewport of VIEWPORTS) {
     test(`${style} shell at ${viewport.name}`, async ({ page }) => {
       await prepare(page, style)
@@ -110,7 +119,7 @@ for (const style of ['brutal', 'classic'] as const) {
       await page.goto('/en-US/settings')
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
       await expect(
-        page.getByRole('radio', { name: /Monochrome Brutalism|Classic/ }).first()
+        page.getByRole('radio', { name: /Monochrome|Neobrutalism/ }).first()
       ).toBeVisible()
       await snapshot(page, `${style}-settings-${viewport.name}.png`)
     })

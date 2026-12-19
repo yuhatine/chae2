@@ -30,9 +30,11 @@ source, fixtures, and tests.
     overflow.
   - Locale negotiation and persistence; Japanese, Indonesian, and Spanish render
     without overflow.
-  - Monochrome Brutalism is the default for new installations; visual style
-    switches live without reload, persists across reloads, applies before paint,
-    and propagates to an open reader tab through the storage listener.
+  - Monochrome is the default for new installations; visual style switches live
+    without reload, persists across reloads, applies before paint, and
+    propagates to an open reader tab through the storage listener. Neobrutalism
+    renders as a distinct complete style; the legacy `brutal` and `classic`
+    values migrate to the two final styles.
   - Dialogs, mobile navigation, not-found pages, skeletons, and state panels use
     the selected style.
   - Contrast verified for both styles in light and dark for body, muted, accent,
@@ -44,7 +46,7 @@ source, fixtures, and tests.
     `toHaveScreenshot` and a fixture API server so live upstream changes cannot
     break baselines.
 - Visual review screenshots: `artifacts/stage2-before/`,
-  `artifacts/stage2-after-brutal/`, `artifacts/stage2-after-classic/`.
+  `artifacts/stage2-after-monochrome/`, `artifacts/stage2-after-neobrutalism/`.
 
 ## Network and privacy checks
 

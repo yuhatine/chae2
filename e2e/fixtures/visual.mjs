@@ -95,7 +95,7 @@ const chapterDetail = {
 }
 
 const homeData = {
-  hero: [series(1)],
+  hero: [series(1), series(2), series(3), series(4)],
   recommendations: [series(2), series(3), series(4), series(5), series(6), series(7)],
   popularDaily: Array.from({ length: 8 }, (_, index) =>
     series(8 + index, { views: 500000 - index * 42131 })

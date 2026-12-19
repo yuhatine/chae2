@@ -27,7 +27,7 @@ function parseColor(value: string): { rgb: [number, number, number]; alpha: numb
 }
 
 test.describe('contrast', () => {
-  for (const style of ['brutal', 'classic'] as const) {
+  for (const style of ['monochrome', 'neobrutalism'] as const) {
     for (const theme of ['light', 'dark'] as const) {
       test(`${style} ${theme} theme text meets WCAG AA`, async ({ page }) => {
         await page.addInitScript((persistedStyle) => {

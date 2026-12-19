@@ -370,11 +370,11 @@
     "dataCleared": "Datos locales borrados.",
     "visualStyle": "Estilo visual",
     "visualStyleDescription": "Elige el aspecto de la interfaz. La lectura y los datos guardados no cambian.",
-    "styleBrutal": "Brutalismo monocromo",
-    "styleBrutalDescription": "Monocromo de alto contraste, formas rectas, reglas marcadas y tipografía contundente.",
-    "styleClassic": "Clásico",
-    "styleClassicDescription": "Tonos de papel cálidos, títulos con serif y superficies más suaves.",
-    "styleSelected": "Seleccionado"
+    "styleSelected": "Seleccionado",
+    "styleMonochrome": "Monocromo",
+    "styleMonochromeDescription": "Superficies blancas y negras serenas, reglas finas y tipografía editorial contenida.",
+    "styleNeobrutalism": "Neobrutalismo",
+    "styleNeobrutalismDescription": "Blanco y negro de alto contraste, bordes rectos, reglas gruesas, sombras desplazadas y tipografía contundente."
   },
   "errors": {
     "notFoundTitle": "Página no encontrada",

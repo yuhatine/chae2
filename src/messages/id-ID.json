@@ -370,11 +370,11 @@
     "dataCleared": "Data lokal dihapus.",
     "visualStyle": "Gaya tampilan",
     "visualStyleDescription": "Pilih tampilan antarmuka. Perilaku membaca dan data tersimpan tidak berubah.",
-    "styleBrutal": "Brutalisme Monokrom",
-    "styleBrutalDescription": "Kontras tinggi monokrom, bentuk siku, garis tegas, dan huruf tebal.",
-    "styleClassic": "Klasik",
-    "styleClassicDescription": "Nada kertas hangat, judul serif, dan permukaan lebih lembut.",
-    "styleSelected": "Terpilih"
+    "styleSelected": "Terpilih",
+    "styleMonochrome": "Monokrom",
+    "styleMonochromeDescription": "Permukaan hitam-putih tenang, garis halus, dan tipografi editorial yang tertahan.",
+    "styleNeobrutalism": "Neobrutalisme",
+    "styleNeobrutalismDescription": "Hitam-putih kontras tinggi, sudut siku, garis tebal, bayangan offset, dan huruf tebal."
   },
   "errors": {
     "notFoundTitle": "Halaman tidak ditemukan",

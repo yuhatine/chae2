@@ -370,11 +370,11 @@
     "dataCleared": "Local data cleared.",
     "visualStyle": "Visual style",
     "visualStyleDescription": "Choose the interface look. Reading behavior and saved data do not change.",
-    "styleBrutal": "Monochrome Brutalism",
-    "styleBrutalDescription": "High-contrast monochrome, square geometry, strong rules and bold type.",
-    "styleClassic": "Classic",
-    "styleClassicDescription": "Warm paper tones, serif headings and softer surfaces.",
-    "styleSelected": "Selected"
+    "styleSelected": "Selected",
+    "styleMonochrome": "Monochrome",
+    "styleMonochromeDescription": "Quiet black-and-white surfaces, fine rules and restrained editorial type.",
+    "styleNeobrutalism": "Neobrutalism",
+    "styleNeobrutalismDescription": "High-contrast black and white, square edges, heavy rules, offset shadows and bold type."
   },
   "errors": {
     "notFoundTitle": "Page not found",

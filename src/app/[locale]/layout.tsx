@@ -57,13 +57,13 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
   return (
     <html
       lang={appLocale}
-      data-style="brutal"
+      data-style="monochrome"
       data-theme="light"
       data-surface="paper"
       suppressHydrationWarning
     >
       <head>
-        <meta name="theme-color" content="#f4f4f0" />
+        <meta name="theme-color" content="#ffffff" />
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
       <body>

@@ -39,24 +39,25 @@ planning inputs instead.
 All surfaces are in scope; the redesign is token-driven plus targeted markup:
 
 1. **Design tokens (both complete systems):**
-   - `data-style="brutal"` default; `data-style="classic"` retained with the
-     current warm-paper palette refined.
-   - Brutal: strict monochrome, square geometry, 2px outlines, hard offset
+   - `data-style="monochrome"` default; `data-style="neobrutalism"` second
+     complete style.
+   - Monochrome: white/black/neutral surfaces, fine rules, restrained display
+     weight, underlined active navigation, soft elevation.
+   - Neobrutalism: strict monochrome, square geometry, 2px outlines, hard offset
      shadow only on dialogs and the featured cover, heavy sans display type,
      bold rules, inverted active states.
-   - Classic: current serif display, 4/7px radii, soft shadow, vermilion accent.
 2. **Global shell:** header with strong rule and inverted active nav; square
-   theme/locale controls; footer rule; brutal offline bar.
+   theme/locale controls; footer rule; neobrutalist offline bar.
 3. **Discovery:** oversized home title, editorial section rules, asymmetric hero
    with hard-shadow cover, heavier popular list, restyled update rows.
 4. **Search:** editorial filter sidebar, 2px controls, firmer results header,
    clearer pagination states.
-5. **Series detail:** display title scale, cover offset shadow in brutal, firmer
+5. **Series detail:** display title scale, heavy cover rule in Neobrutalism, firmer
    facts, chapter rows with strong rules, save action hierarchy.
 6. **Library:** stronger status/action hierarchy, squared rows and states.
 7. **Reader:** stays calm; squared toolbar, crisp controls dialog, neutral page
    stage, hard-shadow dialog only where functional.
-8. **Settings:** Visual Style radio selector (brutal default), section navigation
+8. **Settings:** Visual Style radio selector (Monochrome default), section navigation
    rail, squared inputs, consistent switch/slider treatments.
 9. **System states:** squared empty/error/not-found panels, monochrome skeletons.
 10. **Localization and accessibility:** all new labels translated in four

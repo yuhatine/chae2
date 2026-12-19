@@ -55,10 +55,10 @@ export function PreferencesProvider({ children }: { children: React.ReactNode })
       root.style.setProperty('--text-scale', String(textScale / 100))
       const meta = document.querySelector('meta[name="theme-color"]')
       if (meta) {
-        const brutal = visualStyle === 'brutal'
+        const neobrutal = visualStyle === 'neobrutalism'
         meta.setAttribute(
           'content',
-          brutal ? (dark ? '#0d0d0d' : '#f4f4f0') : dark ? '#161310' : '#f6f1e6'
+          neobrutal ? (dark ? '#0d0d0d' : '#f4f4f0') : dark ? '#111110' : '#ffffff'
         )
       }
     }

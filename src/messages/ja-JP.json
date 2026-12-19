@@ -370,11 +370,11 @@
     "dataCleared": "ローカルデータを削除しました。",
     "visualStyle": "ビジュアルスタイル",
     "visualStyleDescription": "インターフェースの見た目を選択します。読み方や保存データは変わりません。",
-    "styleBrutal": "モノクロ・ブルータリズム",
-    "styleBrutalDescription": "高コントラストのモノクローム、直角の形状、太い罫線と力強い書体。",
-    "styleClassic": "クラシック",
-    "styleClassicDescription": "温かみのある紙色、セリフ見出し、柔らかい面。",
-    "styleSelected": "選択中"
+    "styleSelected": "選択中",
+    "styleMonochrome": "モノクロ",
+    "styleMonochromeDescription": "落ち着いた白黒の面、細い罫線、抑制の効いたエディトリアル書体。",
+    "styleNeobrutalism": "ネオブルータリズム",
+    "styleNeobrutalismDescription": "高コントラストの白黒、直角、太い罫線、オフセットシャドウ、力強い書体。"
   },
   "errors": {
     "notFoundTitle": "ページが見つかりません",

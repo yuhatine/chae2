@@ -1,6 +1,6 @@
 // Visual capture utility for Chae. Screenshots go to artifacts/ (gitignored).
 //
-// Usage: node scripts/capture.mjs [--style brutal|classic] [--theme light|dark]
+// Usage: node scripts/capture.mjs [--style monochrome|neobrutalism] [--theme light|dark]
 //                                 [--out artifacts/stage2-before] [--viewports all|small]
 import { chromium } from '@playwright/test'
 import { mkdir } from 'node:fs/promises'
@@ -11,7 +11,7 @@ function argValue(name, fallback) {
   return index >= 0 && args[index + 1] ? args[index + 1] : fallback
 }
 
-const style = argValue('--style', 'brutal')
+const style = argValue('--style', 'monochrome')
 const theme = argValue('--theme', 'light')
 const out = argValue('--out', 'artifacts/stage2-before')
 const onlySmall = args.includes('--viewports small')

@@ -9,7 +9,7 @@ export type PageFit = 'width' | 'height'
 export type MotionSetting = 'system' | 'always'
 export type ContrastSetting = 'normal' | 'strong'
 export type TextScale = 100 | 112.5 | 125
-export type VisualStyle = 'brutal' | 'classic'
+export type VisualStyle = 'monochrome' | 'neobrutalism'
 export type PrefetchCount = 0 | 1 | 2 | 3
 export type RefreshInterval = 15 | 30 | 60 | 180
 
@@ -32,10 +32,10 @@ export interface PreferencesValues {
 }
 
 export const PREFERENCES_STORAGE_KEY = 'chae-preferences'
-export const PREFERENCES_VERSION = 2
+export const PREFERENCES_VERSION = 3
 
 export const DEFAULT_PREFERENCES: PreferencesValues = {
-  visualStyle: 'brutal',
+  visualStyle: 'monochrome',
   theme: 'system',
   surface: 'paper',
   textScale: 100,
@@ -69,10 +69,17 @@ function clampNumber(value: unknown, min: number, max: number, fallback: number)
 export function normalizePreferences(raw: unknown): PreferencesValues {
   const source =
     raw && typeof raw === 'object' && !Array.isArray(raw) ? (raw as Record<string, unknown>) : {}
+  // Stage 2 shipped "brutal" and "classic"; map them onto the final two styles.
+  const legacyStyle =
+    source.visualStyle === 'brutal'
+      ? 'neobrutalism'
+      : source.visualStyle === 'classic'
+        ? 'monochrome'
+        : source.visualStyle
   return {
     visualStyle: oneOf(
-      source.visualStyle,
-      ['brutal', 'classic'] as const,
+      legacyStyle,
+      ['monochrome', 'neobrutalism'] as const,
       DEFAULT_PREFERENCES.visualStyle
     ),
     theme: oneOf(source.theme, ['system', 'light', 'dark'] as const, DEFAULT_PREFERENCES.theme),

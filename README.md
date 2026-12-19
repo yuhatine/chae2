@@ -117,35 +117,35 @@ cleared separately.
 
 ## Visual styles
 
-Chae ships two complete visual styles. New installations start with
-**Monochrome Brutalism**: a strict black/white/gray system with square geometry,
-heavy rules, bold sans display type, inverted active navigation, and a hard
-offset shadow limited to dialogs and the featured cover. **Classic** retains the
-warm parchment palette, serif headings, vermilion accent, softened radii, and
-soft shadow.
+Chae ships two complete black-and-white visual styles. New installations start
+with **Monochrome**: quiet white and black surfaces, fine rules, restrained
+editorial headings, and underlined active navigation. **Neobrutalism** is the
+louder variant: square geometry, heavy outlines, weight-800 display type,
+inverted active states, and a hard offset shadow limited to dialogs and the
+featured cover. The previous warm Classic style has been removed.
 
 Switch styles in Settings > Appearance > Visual style. The choice applies
-immediately without a reload, persists in `chae-preferences` (schema version 2),
+immediately without a reload, persists in `chae-preferences` (schema version 3),
 propagates to other open tabs, and is applied by an inline head script before
-paint so there is no flash of the wrong style. Theme (system/light/dark),
-reading surface, contrast, and text scale remain independent and work in both
-styles. Both styles are fully translated and cover every route, dialog, menu,
-reader control, skeleton, and state. `DESIGN.md` documents the token tables and
+paint so there is no flash of the wrong style. Older saved preferences migrate
+automatically (`brutal` to Neobrutalism, `classic` to Monochrome) without
+touching theme, reader, or data settings. Theme (system/light/dark), reading
+surface, contrast, and text scale remain independent and work in both styles.
+Both styles are fully translated and cover every route, dialog, menu, reader
+control, skeleton, and state. `DESIGN.md` documents the token tables and
 component rules.
 
 ## Design direction
 
 Reading this as: an editorial comic discovery and reading client for long-session
-readers. Dials: ENERGY 2, RHYTHM 2, MOTION 1. The current default, Monochrome
-Brutalism, uses one typographic voice (bold sans display), one structural motif
-(strong rules and inverted active states), and a monochrome palette. Classic
-keeps the earlier print-inspired language with warm paper tones.
+readers. Dials: ENERGY 2, RHYTHM 2, MOTION 1. Monochrome uses one typographic
+voice, fine rules, and understated active states. Neobrutalism amplifies the same
+structure with heavier rules, bolder type, and hard offset shadows.
 
-- Brutal palette: monochrome only. Classic palette: warm parchment and ink with
-  one vermilion accent.
-- Typography: system UI sans with Japanese fallbacks. Brutalism uses bold sans
-  display type; Classic uses a Palatino/Iowan-style serif. Both avoid shipping
-  webfont bytes to keep data use low.
+- Both styles are strictly monochrome; they differ in weight, rules, geometry,
+  and state treatment, not in hue.
+- Typography: system UI sans with Japanese fallbacks. Both styles avoid webfont
+  downloads; Neobrutalism uses heavier display weight, Monochrome a quieter one.
 - Covers are the focus: consistent 2:3 frames, explicit dimensions, and a
   typographic fallback when a cover is missing.
 - Dividers, whitespace, and a few surface changes replace stacked cards and

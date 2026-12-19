@@ -16,14 +16,14 @@ export function AppearanceSection() {
 
   const styleOptions = [
     {
-      value: 'brutal',
-      title: t('styleBrutal'),
-      description: t('styleBrutalDescription')
+      value: 'monochrome',
+      title: t('styleMonochrome'),
+      description: t('styleMonochromeDescription')
     },
     {
-      value: 'classic',
-      title: t('styleClassic'),
-      description: t('styleClassicDescription')
+      value: 'neobrutalism',
+      title: t('styleNeobrutalism'),
+      description: t('styleNeobrutalismDescription')
     }
   ] as const
 

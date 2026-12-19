@@ -17,7 +17,7 @@ async function firstSeriesPath(page: Page): Promise<string> {
 }
 
 test.describe('responsive layouts', () => {
-  for (const style of ['brutal', 'classic'] as const) {
+  for (const style of ['monochrome', 'neobrutalism'] as const) {
     for (const viewport of VIEWPORTS) {
       test(`${style} ${viewport.name} has no horizontal overflow across key routes`, async ({
         page
@@ -84,7 +84,7 @@ test.describe('responsive layouts', () => {
 
   test('Japanese and Spanish locales render without overflow in both styles', async ({ page }) => {
     await mockImages(page)
-    for (const style of ['brutal', 'classic'] as const) {
+    for (const style of ['monochrome', 'neobrutalism'] as const) {
       await page.addInitScript((persistedStyle) => {
         localStorage.setItem(
           'chae-preferences',

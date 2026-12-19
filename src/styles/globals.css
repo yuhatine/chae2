@@ -1,25 +1,26 @@
 @import 'tailwindcss';
 
-/* Monochrome Brutalism is the default visual style. Tokens are scoped by
-   data-style so Classic keeps a complete, independently styled system. */
+/* Chae ships two visual styles. Monochrome is the quiet black-and-white
+   editorial system; Neobrutalism is the loud, hard-edged variant. Tokens are
+   scoped by data-style, and both styles share the same components. */
 
 :root {
-  --background: #f4f4f0;
-  --surface: #ffffff;
-  --surface-alt: #e7e7e2;
-  --foreground: #0b0b0b;
-  --muted-foreground: #575752;
-  --border: #c9c9c4;
-  --border-strong: #0b0b0b;
-  --accent: #0b0b0b;
-  --accent-hover: #2b2b2b;
+  --background: #ffffff;
+  --surface: #fafafa;
+  --surface-alt: #f0f0ef;
+  --foreground: #101010;
+  --muted-foreground: #565654;
+  --border: #d6d6d3;
+  --border-strong: #101010;
+  --accent: #101010;
+  --accent-hover: #2c2c2c;
   --accent-foreground: #ffffff;
-  --destructive: #0b0b0b;
-  --success: #3d3d3a;
-  --warning: #0b0b0b;
-  --reader-bg: #fafaf8;
-  --reader-ink: #0b0b0b;
-  --overlay: rgb(11 11 11 / 0.62);
+  --destructive: #101010;
+  --success: #3f3f3d;
+  --warning: #101010;
+  --reader-bg: #fbfbfa;
+  --reader-ink: #111111;
+  --overlay: rgb(0 0 0 / 0.55);
   --font-sans:
     'Avenir Next', 'Segoe UI', 'Noto Sans JP', 'Hiragino Sans', 'Yu Gothic UI', 'Helvetica Neue',
     system-ui, sans-serif;
@@ -29,6 +30,71 @@
   --text-scale: 1;
   --content-max: 78rem;
   --reading-max: 42rem;
+  --radius-xs: 2px;
+  --radius-sm: 3px;
+  --radius-md: 5px;
+  --radius-pill: 9999px;
+  --control-border-width: 1px;
+  --shadow-raised: 0 1px 2px rgb(0 0 0 / 0.06);
+}
+
+:root[data-theme='dark'] {
+  --background: #111110;
+  --surface: #181817;
+  --surface-alt: #222220;
+  --foreground: #f0f0ed;
+  --muted-foreground: #a9a9a5;
+  --border: #373734;
+  --border-strong: #f0f0ed;
+  --accent: #f0f0ed;
+  --accent-hover: #d3d3cf;
+  --accent-foreground: #111110;
+  --destructive: #f0f0ed;
+  --success: #c9c9c5;
+  --warning: #f0f0ed;
+  --reader-bg: #111110;
+  --reader-ink: #f0f0ed;
+  --overlay: rgb(0 0 0 / 0.7);
+}
+
+:root[data-surface='ink'] {
+  --reader-bg: #171716;
+  --reader-ink: #efefec;
+}
+
+:root[data-style='monochrome'][data-theme='dark'][data-surface='paper'] {
+  --reader-bg: #1c1c1b;
+  --reader-ink: #f0f0ed;
+}
+
+:root[data-contrast='strong'] {
+  --muted-foreground: #3d3d3b;
+  --border: #8e8e8a;
+}
+
+:root[data-theme='dark'][data-contrast='strong'] {
+  --muted-foreground: #d7d7d2;
+  --border: #6d6d68;
+}
+
+/* Neobrutalism: heavier rules, square geometry, hard offset shadow. */
+:root[data-style='neobrutalism'] {
+  --background: #f4f4f0;
+  --surface: #ffffff;
+  --surface-alt: #e7e7e2;
+  --border: #c9c9c4;
+  --border-strong: #0b0b0b;
+  --foreground: #0b0b0b;
+  --muted-foreground: #575752;
+  --accent: #0b0b0b;
+  --accent-hover: #2b2b2b;
+  --accent-foreground: #ffffff;
+  --destructive: #0b0b0b;
+  --success: #3d3d3a;
+  --warning: #0b0b0b;
+  --reader-bg: #fafaf8;
+  --reader-ink: #0b0b0b;
+  --overlay: rgb(11 11 11 / 0.62);
   --radius-xs: 0px;
   --radius-sm: 0px;
   --radius-md: 0px;
@@ -37,7 +103,7 @@
   --shadow-raised: 5px 5px 0 var(--border-strong);
 }
 
-:root[data-theme='dark'] {
+:root[data-style='neobrutalism'][data-theme='dark'] {
   --background: #0d0d0d;
   --surface: #141414;
   --surface-alt: #1f1f1e;
@@ -56,88 +122,9 @@
   --overlay: rgb(0 0 0 / 0.72);
 }
 
-:root[data-surface='ink'] {
-  --reader-bg: #161412;
-  --reader-ink: #efe7d7;
-}
-
-:root[data-style='brutal'][data-theme='dark'][data-surface='paper'] {
+:root[data-style='neobrutalism'][data-theme='dark'][data-surface='paper'] {
   --reader-bg: #e8e8e3;
   --reader-ink: #0b0b0b;
-}
-
-:root[data-contrast='strong'] {
-  --muted-foreground: #3f3f3d;
-  --border: #8f8f8a;
-}
-
-:root[data-theme='dark'][data-contrast='strong'] {
-  --muted-foreground: #d8d8d2;
-  --border: #6b6b66;
-}
-
-/* Classic: warm paper, serif display, soft radii, vermilion accent. */
-:root[data-style='classic'] {
-  --background: #f6f1e6;
-  --surface: #fffcf5;
-  --surface-alt: #efe8d9;
-  --foreground: #211d17;
-  --muted-foreground: #5c5346;
-  --border: #ded5c2;
-  --border-strong: #b9ad95;
-  --accent: #b84128;
-  --accent-hover: #9d3520;
-  --accent-foreground: #ffffff;
-  --destructive: #9e2f24;
-  --success: #3e6b4a;
-  --warning: #77601f;
-  --reader-bg: #fbf6ec;
-  --reader-ink: #211d17;
-  --overlay: rgb(33 29 23 / 0.48);
-  --font-display:
-    'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, 'Noto Serif JP',
-    'Yu Mincho', serif;
-  --radius-xs: 2px;
-  --radius-sm: 4px;
-  --radius-md: 7px;
-  --radius-pill: 9999px;
-  --control-border-width: 1px;
-  --shadow-raised: 0 1px 0 rgb(33 29 23 / 0.04), 0 10px 30px -24px rgb(33 29 23 / 0.5);
-}
-
-:root[data-style='classic'][data-theme='dark'] {
-  --background: #161310;
-  --surface: #201c17;
-  --surface-alt: #29241d;
-  --foreground: #ede5d4;
-  --muted-foreground: #a79c89;
-  --border: #363026;
-  --border-strong: #574d3d;
-  --accent: #e06b4a;
-  --accent-hover: #ef8162;
-  --accent-foreground: #1b120d;
-  --destructive: #e88f80;
-  --success: #8fb99a;
-  --warning: #d3b169;
-  --reader-bg: #14120f;
-  --reader-ink: #ede5d4;
-  --overlay: rgb(0 0 0 / 0.62);
-  --shadow-raised: 0 1px 0 rgb(0 0 0 / 0.3), 0 14px 36px -24px rgb(0 0 0 / 0.8);
-}
-
-:root[data-style='classic'][data-theme='dark'][data-surface='paper'] {
-  --reader-bg: #241f19;
-  --reader-ink: #efe7d7;
-}
-
-:root[data-style='classic'][data-contrast='strong'] {
-  --muted-foreground: #453d31;
-  --border: #a99d85;
-}
-
-:root[data-style='classic'][data-theme='dark'][data-contrast='strong'] {
-  --muted-foreground: #d5cab7;
-  --border: #756a57;
 }
 
 html {
@@ -195,19 +182,19 @@ html[data-theme='dark'] {
   h2,
   h3 {
     font-family: var(--font-display);
-    font-weight: 500;
+    font-weight: 600;
     letter-spacing: -0.015em;
   }
 
-  :root[data-style='brutal'] h1,
-  :root[data-style='brutal'] h2,
-  :root[data-style='brutal'] h3,
-  :root[data-style='brutal'] .font-display {
+  :root[data-style='neobrutalism'] h1,
+  :root[data-style='neobrutalism'] h2,
+  :root[data-style='neobrutalism'] h3,
+  :root[data-style='neobrutalism'] .font-display {
     font-weight: 800;
     letter-spacing: -0.03em;
   }
 
-  :root[data-style='brutal'] .font-display {
+  :root[data-style='neobrutalism'] .font-display {
     font-family: var(--font-display);
   }
 
@@ -221,7 +208,7 @@ html[data-theme='dark'] {
     border-radius: 2px;
   }
 
-  :root[data-style='brutal'] :focus-visible {
+  :root[data-style='neobrutalism'] :focus-visible {
     outline: 3px solid var(--foreground);
     outline-offset: 2px;
   }
@@ -344,14 +331,6 @@ html[data-theme='dark'] {
     background: var(--surface-alt);
   }
 
-  :root[data-style='classic'] .cover-placeholder {
-    background: linear-gradient(
-      160deg,
-      color-mix(in srgb, var(--surface-alt) 82%, var(--accent) 6%),
-      var(--surface-alt)
-    );
-  }
-
   .editorial-rule {
     border: 0;
     border-top: 1px solid var(--border);
@@ -366,21 +345,11 @@ html[data-theme='dark'] {
     color: var(--muted-foreground);
   }
 
-  :root[data-style='brutal'] .section-kicker {
-    color: var(--foreground);
-    letter-spacing: 0.07em;
-  }
-
   .prose-comic {
     max-width: var(--reading-max);
     color: var(--muted-foreground);
     line-height: 1.7;
     white-space: pre-line;
-  }
-
-  :root[data-style='brutal'] .prose-comic {
-    border-left: 3px solid var(--foreground);
-    padding-left: 1rem;
   }
 
   .skeleton {
@@ -417,111 +386,110 @@ html[data-theme='dark'] {
     background: var(--surface);
   }
 
-  :root[data-style='brutal'] .state-panel {
+  :root[data-style='neobrutalism'] .state-panel {
     border: 2px solid var(--foreground);
     border-radius: 0;
   }
 
-  :root[data-style='brutal'] details summary {
+  details summary {
     text-decoration: underline;
     text-underline-offset: 3px;
   }
 }
 
-/* Brutalism surface rules. These unlayered rules intentionally override
-   Tailwind utilities so one style switch restyles shared components. */
+/* Neobrutalism surface rules. These intentionally override utilities. */
 
-:root[data-style='brutal'] .site-header {
+:root[data-style='neobrutalism'] .site-header {
   border-bottom-width: 3px;
   border-color: var(--foreground);
 }
 
-:root[data-style='brutal'] .site-footer {
+:root[data-style='neobrutalism'] .site-footer {
   border-top-width: 3px;
   border-color: var(--foreground);
 }
 
-:root[data-style='brutal'] .nav-link {
+:root[data-style='neobrutalism'] .nav-link {
   border-radius: 0;
 }
 
-:root[data-style='brutal'] .nav-link[aria-current='page'] {
+:root[data-style='neobrutalism'] .nav-link[aria-current='page'] {
   background: var(--foreground);
   color: var(--background);
 }
 
-:root[data-style='brutal'] .nav-link:hover {
+:root[data-style='neobrutalism'] .nav-link:hover {
   text-decoration: underline;
   text-underline-offset: 4px;
 }
 
-:root[data-style='brutal'] .section-heading {
+:root[data-style='neobrutalism'] .section-heading {
   border-bottom-width: 3px;
   border-color: var(--foreground);
 }
 
-:root[data-style='brutal'] .editorial-rule {
+:root[data-style='neobrutalism'] .editorial-rule {
   border-top-width: 2px;
   border-color: var(--foreground);
 }
 
-:root[data-style='brutal'] .offline-bar {
+:root[data-style='neobrutalism'] .offline-bar {
   border-bottom-width: 2px;
   border-color: var(--foreground);
   background: var(--surface-alt);
   font-weight: 600;
 }
 
-:root[data-style='brutal'] a.text-accent {
+:root[data-style='neobrutalism'] a.text-accent {
   text-decoration: underline;
   text-underline-offset: 3px;
   text-decoration-thickness: 1px;
 }
 
-:root[data-style='brutal'] button[aria-pressed='true'] {
+:root[data-style='neobrutalism'] button[aria-pressed='true'] {
   background: var(--foreground);
   color: var(--background);
 }
 
-:root[data-style='brutal'] [data-variant='destructive'] {
+:root[data-style='neobrutalism'] [data-variant='destructive'] {
   background: var(--surface);
   color: var(--foreground);
   border: 2px solid var(--foreground);
 }
 
-:root[data-style='brutal'] [data-variant='destructive']:hover {
+:root[data-style='neobrutalism'] [data-variant='destructive']:hover {
   background: var(--foreground);
   color: var(--background);
 }
 
-:root[data-style='brutal'] .page-title {
+:root[data-style='neobrutalism'] .page-title {
   font-size: clamp(2.4rem, 5vw, 4.4rem);
   line-height: 1;
   letter-spacing: -0.04em;
 }
 
-:root[data-style='brutal'] .hero-title {
+:root[data-style='neobrutalism'] .hero-title {
   font-size: clamp(1.9rem, 3.4vw, 3.2rem);
   line-height: 1.02;
   letter-spacing: -0.035em;
 }
 
-:root[data-style='brutal'] .hero-cover {
+:root[data-style='neobrutalism'] .hero-cover {
   box-shadow: var(--shadow-raised);
 }
 
-:root[data-style='brutal'] .rank-num {
+:root[data-style='neobrutalism'] .rank-num {
   color: var(--foreground);
   font-size: 1.5rem;
   font-weight: 800;
 }
 
-:root[data-style='brutal'] .filter-panel {
+:root[data-style='neobrutalism'] .filter-panel {
   border-left: 2px solid var(--foreground);
   padding-left: 1.25rem;
 }
 
-:root[data-style='brutal'] .settings-nav-link {
+:root[data-style='neobrutalism'] .settings-nav-link {
   border-left: 2px solid transparent;
   padding-left: 0.75rem;
   text-transform: uppercase;
@@ -530,25 +498,84 @@ html[data-theme='dark'] {
   font-weight: 700;
 }
 
-:root[data-style='brutal'] .settings-nav-link:hover,
-:root[data-style='brutal'] .settings-nav-link:focus-visible {
+:root[data-style='neobrutalism'] .settings-nav-link:hover,
+:root[data-style='neobrutalism'] .settings-nav-link:focus-visible {
   border-left-color: var(--foreground);
 }
 
-:root[data-style='brutal'] .reader-toolbar {
+:root[data-style='neobrutalism'] .reader-toolbar {
   border-bottom-width: 2px;
   border-color: var(--foreground);
 }
 
-:root[data-style='brutal'] .theme-swatch {
+:root[data-style='neobrutalism'] .theme-swatch {
   border-radius: var(--radius-pill);
 }
 
-:root[data-style='brutal'] .style-option {
+:root[data-style='neobrutalism'] .style-option {
   border: 2px solid var(--border-strong);
 }
 
-:root[data-style='brutal'] .style-option[data-selected='true'] {
+:root[data-style='neobrutalism'] .style-option[data-selected='true'] {
   border-color: var(--foreground);
   box-shadow: var(--shadow-raised);
+}
+
+/* Monochrome refinements: quiet rules, underlined active navigation, no hard
+   shadow, moderate display scale. */
+
+:root[data-style='monochrome'] .nav-link[aria-current='page'] {
+  background: transparent;
+  color: var(--foreground);
+  box-shadow: inset 0 -2px 0 var(--foreground);
+}
+
+:root[data-style='monochrome'] .section-heading {
+  border-bottom-color: var(--border-strong);
+}
+
+:root[data-style='monochrome'] .page-title {
+  font-size: clamp(2.2rem, 4.4vw, 3.4rem);
+  line-height: 1.02;
+  letter-spacing: -0.025em;
+}
+
+:root[data-style='monochrome'] .hero-title {
+  font-size: clamp(1.8rem, 3vw, 2.6rem);
+  line-height: 1.06;
+  letter-spacing: -0.02em;
+}
+
+:root[data-style='monochrome'] .rank-num {
+  color: var(--foreground);
+  font-weight: 700;
+  font-size: 1.3rem;
+}
+
+:root[data-style='monochrome'] .filter-panel {
+  border-left: 1px solid var(--border);
+  padding-left: 1.25rem;
+}
+
+:root[data-style='monochrome'] .settings-nav-link {
+  border-left: 1px solid transparent;
+  padding-left: 0.75rem;
+}
+
+:root[data-style='monochrome'] .settings-nav-link:hover,
+:root[data-style='monochrome'] .settings-nav-link:focus-visible {
+  border-left-color: var(--border-strong);
+}
+
+:root[data-style='monochrome'] .reader-toolbar {
+  border-bottom-width: 1px;
+  border-color: var(--border-strong);
+}
+
+:root[data-style='monochrome'] .style-option {
+  border: 1px solid var(--border);
+}
+
+:root[data-style='monochrome'] .style-option[data-selected='true'] {
+  border-color: var(--foreground);
 }
