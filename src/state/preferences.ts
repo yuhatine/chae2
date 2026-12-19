@@ -9,10 +9,12 @@ export type PageFit = 'width' | 'height'
 export type MotionSetting = 'system' | 'always'
 export type ContrastSetting = 'normal' | 'strong'
 export type TextScale = 100 | 112.5 | 125
+export type VisualStyle = 'brutal' | 'classic'
 export type PrefetchCount = 0 | 1 | 2 | 3
 export type RefreshInterval = 15 | 30 | 60 | 180
 
 export interface PreferencesValues {
+  visualStyle: VisualStyle
   theme: ThemeSetting
   surface: SurfaceSetting
   textScale: TextScale
@@ -30,9 +32,10 @@ export interface PreferencesValues {
 }
 
 export const PREFERENCES_STORAGE_KEY = 'chae-preferences'
-export const PREFERENCES_VERSION = 1
+export const PREFERENCES_VERSION = 2
 
 export const DEFAULT_PREFERENCES: PreferencesValues = {
+  visualStyle: 'brutal',
   theme: 'system',
   surface: 'paper',
   textScale: 100,
@@ -67,6 +70,11 @@ export function normalizePreferences(raw: unknown): PreferencesValues {
   const source =
     raw && typeof raw === 'object' && !Array.isArray(raw) ? (raw as Record<string, unknown>) : {}
   return {
+    visualStyle: oneOf(
+      source.visualStyle,
+      ['brutal', 'classic'] as const,
+      DEFAULT_PREFERENCES.visualStyle
+    ),
     theme: oneOf(source.theme, ['system', 'light', 'dark'] as const, DEFAULT_PREFERENCES.theme),
     surface: oneOf(source.surface, ['paper', 'ink'] as const, DEFAULT_PREFERENCES.surface),
     textScale: oneOf(source.textScale, [100, 112.5, 125] as const, DEFAULT_PREFERENCES.textScale),
@@ -134,6 +142,7 @@ export const usePreferencesStore = create<PreferencesStore>()(
       version: PREFERENCES_VERSION,
       skipHydration: true,
       partialize: (state) => ({
+        visualStyle: state.visualStyle,
         theme: state.theme,
         surface: state.surface,
         textScale: state.textScale,

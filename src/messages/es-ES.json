@@ -367,7 +367,14 @@
     "contrastDescription": "Usa un contraste más fuerte en texto y bordes.",
     "contrastNormal": "Normal",
     "contrastStrong": "Fuerte",
-    "dataCleared": "Datos locales borrados."
+    "dataCleared": "Datos locales borrados.",
+    "visualStyle": "Estilo visual",
+    "visualStyleDescription": "Elige el aspecto de la interfaz. La lectura y los datos guardados no cambian.",
+    "styleBrutal": "Brutalismo monocromo",
+    "styleBrutalDescription": "Monocromo de alto contraste, formas rectas, reglas marcadas y tipografía contundente.",
+    "styleClassic": "Clásico",
+    "styleClassicDescription": "Tonos de papel cálidos, títulos con serif y superficies más suaves.",
+    "styleSelected": "Seleccionado"
   },
   "errors": {
     "notFoundTitle": "Página no encontrada",

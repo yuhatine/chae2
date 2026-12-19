@@ -1,5 +1,5 @@
 import { act, renderHook } from '@testing-library/react'
-import { describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import type { ChapterImage } from '@/lib/api/contracts'
 import { usePageLoader } from './use-page-loader'
 
@@ -44,25 +44,6 @@ describe('usePageLoader', () => {
     expect(result.current.status(1)).toBe('error')
     act(() => result.current.retry(1))
     expect(result.current.status(1)).toBe('loading')
-  })
-
-  it('prefetches through the onLoaded callback only when requested', () => {
-    let loader: ReturnType<typeof usePageLoader> | null = null
-    const prefetch = vi.fn((page: number) => loader?.request(page + 1))
-    const { result } = renderHook(() => {
-      const current = usePageLoader(images(5), {
-        concurrency: 1,
-        onLoaded: (page) => prefetch(page)
-      })
-      loader = current
-      return current
-    })
-
-    act(() => result.current.request(1))
-    act(() => result.current.markLoaded(1))
-    expect(prefetch).toHaveBeenCalledWith(1)
-    expect(result.current.status(2)).toBe('loading')
-    expect(result.current.status(3)).toBe('idle')
   })
 
   it('creates a fresh store when the chapter images change', () => {

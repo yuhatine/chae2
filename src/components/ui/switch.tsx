@@ -29,13 +29,13 @@ export function Switch({
       aria-label={ariaLabel}
       aria-describedby={ariaDescribedBy}
       className={cn(
-        'relative h-6 w-11 shrink-0 rounded-full border transition-colors duration-150',
+        'relative h-6 w-11 shrink-0 rounded-[var(--radius-pill)] border transition-colors duration-150',
         checked ? 'border-accent bg-accent' : 'border-border-strong bg-surface-alt'
       )}
     >
       <SwitchPrimitive.Thumb
         className={cn(
-          'block h-4 w-4 rounded-full bg-surface shadow-sm transition-transform duration-150',
+          'block h-4 w-4 rounded-[var(--radius-pill)] bg-surface transition-transform duration-150',
           checked ? 'translate-x-6 bg-accent-foreground' : 'translate-x-1'
         )}
       />

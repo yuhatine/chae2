@@ -24,7 +24,7 @@ export async function HeroSection({ items, locale }: { items: Series[]; locale: 
     <div className="grid gap-8 lg:grid-cols-[minmax(0,1.02fr)_minmax(0,0.98fr)] lg:gap-12">
       <article>
         <Link href={`/series/${lead.id}`} className="group block">
-          <div className="cover-frame max-h-[34rem] overflow-hidden rounded-sm">
+          <div className="hero-cover cover-frame max-h-[34rem] overflow-hidden rounded-sm">
             <CoverImage
               src={lead.cover}
               title={lead.title}
@@ -36,7 +36,7 @@ export async function HeroSection({ items, locale }: { items: Series[]; locale: 
           </div>
           <div className="mt-4">
             <p className="section-kicker">{t('lead')}</p>
-            <h2 className="mt-1 font-display text-3xl leading-[1.08] text-balance text-foreground group-hover:text-accent sm:text-4xl">
+            <h2 className="hero-title mt-1 font-display text-3xl leading-[1.08] text-balance text-foreground group-hover:text-accent sm:text-4xl">
               {lead.title}
             </h2>
             {lead.description ? (
@@ -119,11 +119,7 @@ export async function PopularList({ items, locale }: { items: Series[]; locale: 
 
   return (
     <section>
-      <SectionHeading
-        title={t('popular')}
-        actionHref="/popular"
-        actionLabel={t('viewPopular')}
-      />
+      <SectionHeading title={t('popular')} actionHref="/popular" actionLabel={t('viewPopular')} />
       {items.length === 0 ? (
         <p className="mt-4 text-sm text-muted-foreground">{t('emptySection')}</p>
       ) : (
@@ -134,7 +130,7 @@ export async function PopularList({ items, locale }: { items: Series[]; locale: 
                 href={`/series/${series.id}`}
                 className="group grid grid-cols-[2rem_3rem_minmax(0,1fr)_auto] items-center gap-3 border-b border-border py-3 last:border-b-0 sm:grid-cols-[2.5rem_3.5rem_minmax(0,1fr)_auto]"
               >
-                <span className="tabular font-display text-xl text-muted-foreground">
+                <span className="rank-num tabular font-display text-xl text-muted-foreground">
                   {String(index + 1).padStart(2, '0')}
                 </span>
                 <div className="cover-frame w-12 sm:w-14">

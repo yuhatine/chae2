@@ -47,7 +47,7 @@ export default async function CollectionPage({ params }: CollectionPageProps) {
         <>
           <header className="mt-4 border-b border-border pb-6">
             <p className="section-kicker">{t('collection')}</p>
-            <h1 className="mt-1 font-display text-4xl leading-tight sm:text-5xl">
+            <h1 className="page-title mt-1 font-display text-4xl leading-tight sm:text-5xl">
               {result.data.list.name}
             </h1>
             {result.data.list.description ? (

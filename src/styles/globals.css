@@ -1,6 +1,83 @@
 @import 'tailwindcss';
 
+/* Monochrome Brutalism is the default visual style. Tokens are scoped by
+   data-style so Classic keeps a complete, independently styled system. */
+
 :root {
+  --background: #f4f4f0;
+  --surface: #ffffff;
+  --surface-alt: #e7e7e2;
+  --foreground: #0b0b0b;
+  --muted-foreground: #575752;
+  --border: #c9c9c4;
+  --border-strong: #0b0b0b;
+  --accent: #0b0b0b;
+  --accent-hover: #2b2b2b;
+  --accent-foreground: #ffffff;
+  --destructive: #0b0b0b;
+  --success: #3d3d3a;
+  --warning: #0b0b0b;
+  --reader-bg: #fafaf8;
+  --reader-ink: #0b0b0b;
+  --overlay: rgb(11 11 11 / 0.62);
+  --font-sans:
+    'Avenir Next', 'Segoe UI', 'Noto Sans JP', 'Hiragino Sans', 'Yu Gothic UI', 'Helvetica Neue',
+    system-ui, sans-serif;
+  --font-display:
+    'Avenir Next', 'Helvetica Neue', Arial, 'Noto Sans JP', 'Hiragino Sans', 'Yu Gothic UI',
+    system-ui, sans-serif;
+  --text-scale: 1;
+  --content-max: 78rem;
+  --reading-max: 42rem;
+  --radius-xs: 0px;
+  --radius-sm: 0px;
+  --radius-md: 0px;
+  --radius-pill: 0px;
+  --control-border-width: 2px;
+  --shadow-raised: 5px 5px 0 var(--border-strong);
+}
+
+:root[data-theme='dark'] {
+  --background: #0d0d0d;
+  --surface: #141414;
+  --surface-alt: #1f1f1e;
+  --foreground: #f2f2ee;
+  --muted-foreground: #b8b8b2;
+  --border: #3a3a38;
+  --border-strong: #f2f2ee;
+  --accent: #f2f2ee;
+  --accent-hover: #d6d6d0;
+  --accent-foreground: #0b0b0b;
+  --destructive: #f2f2ee;
+  --success: #cfcfca;
+  --warning: #f2f2ee;
+  --reader-bg: #0d0d0d;
+  --reader-ink: #f2f2ee;
+  --overlay: rgb(0 0 0 / 0.72);
+}
+
+:root[data-surface='ink'] {
+  --reader-bg: #161412;
+  --reader-ink: #efe7d7;
+}
+
+:root[data-style='brutal'][data-theme='dark'][data-surface='paper'] {
+  --reader-bg: #e8e8e3;
+  --reader-ink: #0b0b0b;
+}
+
+:root[data-contrast='strong'] {
+  --muted-foreground: #3f3f3d;
+  --border: #8f8f8a;
+}
+
+:root[data-theme='dark'][data-contrast='strong'] {
+  --muted-foreground: #d8d8d2;
+  --border: #6b6b66;
+}
+
+/* Classic: warm paper, serif display, soft radii, vermilion accent. */
+:root[data-style='classic'] {
   --background: #f6f1e6;
   --surface: #fffcf5;
   --surface-alt: #efe8d9;
@@ -17,22 +94,18 @@
   --reader-bg: #fbf6ec;
   --reader-ink: #211d17;
   --overlay: rgb(33 29 23 / 0.48);
-  --font-sans:
-    'Avenir Next', 'Segoe UI', 'Noto Sans JP', 'Hiragino Sans', 'Yu Gothic UI', 'Helvetica Neue',
-    system-ui, sans-serif;
   --font-display:
     'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, 'Noto Serif JP',
     'Yu Mincho', serif;
-  --text-scale: 1;
-  --content-max: 78rem;
-  --reading-max: 42rem;
   --radius-xs: 2px;
   --radius-sm: 4px;
   --radius-md: 7px;
+  --radius-pill: 9999px;
+  --control-border-width: 1px;
   --shadow-raised: 0 1px 0 rgb(33 29 23 / 0.04), 0 10px 30px -24px rgb(33 29 23 / 0.5);
 }
 
-:root[data-theme='dark'] {
+:root[data-style='classic'][data-theme='dark'] {
   --background: #161310;
   --surface: #201c17;
   --surface-alt: #29241d;
@@ -52,43 +125,17 @@
   --shadow-raised: 0 1px 0 rgb(0 0 0 / 0.3), 0 14px 36px -24px rgb(0 0 0 / 0.8);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme]) {
-    --background: #161310;
-    --surface: #201c17;
-    --surface-alt: #29241d;
-    --foreground: #ede5d4;
-    --muted-foreground: #a79c89;
-    --border: #363026;
-    --border-strong: #574d3d;
-    --accent: #e06b4a;
-    --accent-hover: #ef8162;
-    --accent-foreground: #1b120d;
-    --destructive: #e88f80;
-    --success: #8fb99a;
-    --warning: #d3b169;
-    --reader-bg: #14120f;
-    --reader-ink: #ede5d4;
-    --overlay: rgb(0 0 0 / 0.62);
-  }
-}
-
-:root[data-surface='ink'] {
-  --reader-bg: #161412;
-  --reader-ink: #efe7d7;
-}
-
-:root[data-theme='dark'][data-surface='paper'] {
+:root[data-style='classic'][data-theme='dark'][data-surface='paper'] {
   --reader-bg: #241f19;
   --reader-ink: #efe7d7;
 }
 
-:root[data-contrast='strong'] {
+:root[data-style='classic'][data-contrast='strong'] {
   --muted-foreground: #453d31;
   --border: #a99d85;
 }
 
-:root[data-theme='dark'][data-contrast='strong'] {
+:root[data-style='classic'][data-theme='dark'][data-contrast='strong'] {
   --muted-foreground: #d5cab7;
   --border: #756a57;
 }
@@ -152,6 +199,18 @@ html[data-theme='dark'] {
     letter-spacing: -0.015em;
   }
 
+  :root[data-style='brutal'] h1,
+  :root[data-style='brutal'] h2,
+  :root[data-style='brutal'] h3,
+  :root[data-style='brutal'] .font-display {
+    font-weight: 800;
+    letter-spacing: -0.03em;
+  }
+
+  :root[data-style='brutal'] .font-display {
+    font-family: var(--font-display);
+  }
+
   ::selection {
     background: color-mix(in srgb, var(--accent) 22%, transparent);
   }
@@ -160,6 +219,11 @@ html[data-theme='dark'] {
     outline: 2px solid var(--accent);
     outline-offset: 3px;
     border-radius: 2px;
+  }
+
+  :root[data-style='brutal'] :focus-visible {
+    outline: 3px solid var(--foreground);
+    outline-offset: 2px;
   }
 
   a[href],
@@ -277,6 +341,10 @@ html[data-theme='dark'] {
     font-size: 1.05rem;
     line-height: 1.25;
     color: var(--muted-foreground);
+    background: var(--surface-alt);
+  }
+
+  :root[data-style='classic'] .cover-placeholder {
     background: linear-gradient(
       160deg,
       color-mix(in srgb, var(--surface-alt) 82%, var(--accent) 6%),
@@ -298,11 +366,21 @@ html[data-theme='dark'] {
     color: var(--muted-foreground);
   }
 
+  :root[data-style='brutal'] .section-kicker {
+    color: var(--foreground);
+    letter-spacing: 0.07em;
+  }
+
   .prose-comic {
     max-width: var(--reading-max);
     color: var(--muted-foreground);
     line-height: 1.7;
     white-space: pre-line;
+  }
+
+  :root[data-style='brutal'] .prose-comic {
+    border-left: 3px solid var(--foreground);
+    padding-left: 1rem;
   }
 
   .skeleton {
@@ -331,33 +409,146 @@ html[data-theme='dark'] {
     color: var(--reader-ink);
   }
 
-  .focus-ring-offset {
-    outline-offset: 3px;
+  .control-border {
+    border-width: var(--control-border-width);
+  }
+
+  .state-panel {
+    background: var(--surface);
+  }
+
+  :root[data-style='brutal'] .state-panel {
+    border: 2px solid var(--foreground);
+    border-radius: 0;
+  }
+
+  :root[data-style='brutal'] details summary {
+    text-decoration: underline;
+    text-underline-offset: 3px;
   }
 }
 
-@layer utilities {
-  .text-balance {
-    text-wrap: balance;
-  }
+/* Brutalism surface rules. These unlayered rules intentionally override
+   Tailwind utilities so one style switch restyles shared components. */
 
-  .text-pretty {
-    text-wrap: pretty;
-  }
+:root[data-style='brutal'] .site-header {
+  border-bottom-width: 3px;
+  border-color: var(--foreground);
+}
 
-  .tabular {
-    font-variant-numeric: tabular-nums;
-  }
+:root[data-style='brutal'] .site-footer {
+  border-top-width: 3px;
+  border-color: var(--foreground);
+}
 
-  .safe-bottom {
-    padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
-  }
+:root[data-style='brutal'] .nav-link {
+  border-radius: 0;
+}
 
-  .no-scrollbar::-webkit-scrollbar {
-    display: none;
-  }
+:root[data-style='brutal'] .nav-link[aria-current='page'] {
+  background: var(--foreground);
+  color: var(--background);
+}
 
-  .no-scrollbar {
-    scrollbar-width: none;
-  }
+:root[data-style='brutal'] .nav-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+:root[data-style='brutal'] .section-heading {
+  border-bottom-width: 3px;
+  border-color: var(--foreground);
+}
+
+:root[data-style='brutal'] .editorial-rule {
+  border-top-width: 2px;
+  border-color: var(--foreground);
+}
+
+:root[data-style='brutal'] .offline-bar {
+  border-bottom-width: 2px;
+  border-color: var(--foreground);
+  background: var(--surface-alt);
+  font-weight: 600;
+}
+
+:root[data-style='brutal'] a.text-accent {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+
+:root[data-style='brutal'] button[aria-pressed='true'] {
+  background: var(--foreground);
+  color: var(--background);
+}
+
+:root[data-style='brutal'] [data-variant='destructive'] {
+  background: var(--surface);
+  color: var(--foreground);
+  border: 2px solid var(--foreground);
+}
+
+:root[data-style='brutal'] [data-variant='destructive']:hover {
+  background: var(--foreground);
+  color: var(--background);
+}
+
+:root[data-style='brutal'] .page-title {
+  font-size: clamp(2.4rem, 5vw, 4.4rem);
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+:root[data-style='brutal'] .hero-title {
+  font-size: clamp(1.9rem, 3.4vw, 3.2rem);
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+}
+
+:root[data-style='brutal'] .hero-cover {
+  box-shadow: var(--shadow-raised);
+}
+
+:root[data-style='brutal'] .rank-num {
+  color: var(--foreground);
+  font-size: 1.5rem;
+  font-weight: 800;
+}
+
+:root[data-style='brutal'] .filter-panel {
+  border-left: 2px solid var(--foreground);
+  padding-left: 1.25rem;
+}
+
+:root[data-style='brutal'] .settings-nav-link {
+  border-left: 2px solid transparent;
+  padding-left: 0.75rem;
+  text-transform: uppercase;
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  font-weight: 700;
+}
+
+:root[data-style='brutal'] .settings-nav-link:hover,
+:root[data-style='brutal'] .settings-nav-link:focus-visible {
+  border-left-color: var(--foreground);
+}
+
+:root[data-style='brutal'] .reader-toolbar {
+  border-bottom-width: 2px;
+  border-color: var(--foreground);
+}
+
+:root[data-style='brutal'] .theme-swatch {
+  border-radius: var(--radius-pill);
+}
+
+:root[data-style='brutal'] .style-option {
+  border: 2px solid var(--border-strong);
+}
+
+:root[data-style='brutal'] .style-option[data-selected='true'] {
+  border-color: var(--foreground);
+  box-shadow: var(--shadow-raised);
 }

@@ -13,7 +13,7 @@ export function SectionHeading({
   actionLabel?: string
 }) {
   return (
-    <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-1 border-b border-border pb-3">
+    <div className="section-heading flex flex-wrap items-end justify-between gap-x-4 gap-y-1 border-b border-border pb-3">
       <div>
         {kicker ? <p className="section-kicker mb-1">{kicker}</p> : null}
         <h2 className="font-display text-2xl leading-tight text-foreground sm:text-[1.7rem]">

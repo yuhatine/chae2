@@ -1,9 +1,9 @@
 'use client'
 
-import {useTranslations} from 'next-intl'
-import {Link} from '@/i18n/navigation'
-import type {Series} from '@/lib/api/contracts'
-import {CoverImage} from './cover-image'
+import { useTranslations } from 'next-intl'
+import { Link } from '@/i18n/navigation'
+import type { Series } from '@/lib/api/contracts'
+import { CoverImage } from './cover-image'
 
 interface SeriesCardProps {
   series: Series
@@ -12,7 +12,7 @@ interface SeriesCardProps {
   showDescription?: boolean
 }
 
-export function SeriesCard({series, priority, position, showDescription}: SeriesCardProps) {
+export function SeriesCard({ series, priority, position, showDescription }: SeriesCardProps) {
   const t = useTranslations('series')
   const a11y = useTranslations('a11y')
   const latest = series.latestChapter?.number
@@ -25,13 +25,13 @@ export function SeriesCard({series, priority, position, showDescription}: Series
           <CoverImage
             src={series.cover}
             title={series.title}
-            alt={a11y('coverOf', {title: series.title})}
+            alt={a11y('coverOf', { title: series.title })}
             priority={priority}
             sizes="(max-width: 640px) 45vw, (max-width: 1024px) 30vw, 220px"
             className="transition-transform duration-200 group-hover:scale-[1.015]"
           />
           {position !== undefined ? (
-            <span className="tabular absolute left-2 top-2 rounded-xs bg-background/90 px-1.5 py-0.5 text-xs font-semibold text-foreground">
+            <span className="tabular absolute top-2 left-2 rounded-xs bg-background/90 px-1.5 py-0.5 text-xs font-semibold text-foreground">
               {position}
             </span>
           ) : null}
@@ -43,7 +43,7 @@ export function SeriesCard({series, priority, position, showDescription}: Series
       <p className="mt-1 line-clamp-1 text-xs text-muted-foreground">
         {meta || t('type')}
         {latest !== undefined && latest !== null
-          ? ` · ${t('chapterLabel', {number: String(latest)})}`
+          ? ` · ${t('chapterLabel', { number: String(latest) })}`
           : ''}
       </p>
       {showDescription && series.description ? (

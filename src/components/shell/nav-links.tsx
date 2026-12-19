@@ -27,7 +27,7 @@ export function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
               href={item.href}
               onClick={onNavigate}
               aria-current={active ? 'page' : undefined}
-              className={`flex min-h-10 items-center rounded-sm px-3 text-sm font-medium transition-colors ${
+              className={`nav-link flex min-h-10 items-center rounded-sm px-3 text-sm font-medium transition-colors ${
                 active
                   ? 'bg-surface-alt text-foreground'
                   : 'text-muted-foreground hover:bg-surface-alt hover:text-foreground'

@@ -111,7 +111,7 @@ export default async function SeriesPage({ params }: SeriesPageProps) {
         </div>
 
         <div className="min-w-0">
-          <h1 className="font-display text-4xl leading-[1.06] text-balance sm:text-5xl">
+          <h1 className="page-title font-display text-4xl leading-[1.06] text-balance sm:text-5xl">
             {series.title}
           </h1>
           {series.alternativeTitle ? (

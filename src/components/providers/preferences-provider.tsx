@@ -2,7 +2,7 @@
 
 import { useEffect } from 'react'
 import { MotionConfig } from 'motion/react'
-import { usePreferencesStore } from '@/state/preferences'
+import { PREFERENCES_STORAGE_KEY, usePreferencesStore } from '@/state/preferences'
 
 /**
  * Rehydrates persisted preferences once per app session and keeps the
@@ -10,6 +10,7 @@ import { usePreferencesStore } from '@/state/preferences'
  * in sync with the store.
  */
 export function PreferencesProvider({ children }: { children: React.ReactNode }) {
+  const visualStyle = usePreferencesStore((state) => state.visualStyle)
   const theme = usePreferencesStore((state) => state.theme)
   const surface = usePreferencesStore((state) => state.surface)
   const contrast = usePreferencesStore((state) => state.contrast)
@@ -28,6 +29,17 @@ export function PreferencesProvider({ children }: { children: React.ReactNode })
     }
   }, [])
 
+  // Keep style and appearance preferences live across open tabs.
+  useEffect(() => {
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === PREFERENCES_STORAGE_KEY) {
+        void usePreferencesStore.persist.rehydrate()
+      }
+    }
+    window.addEventListener('storage', onStorage)
+    return () => window.removeEventListener('storage', onStorage)
+  }, [])
+
   useEffect(() => {
     const root = document.documentElement
 
@@ -35,6 +47,7 @@ export function PreferencesProvider({ children }: { children: React.ReactNode })
       const dark =
         theme === 'dark' ||
         (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)
+      root.setAttribute('data-style', visualStyle)
       root.setAttribute('data-theme', dark ? 'dark' : 'light')
       root.setAttribute('data-surface', surface)
       root.setAttribute('data-contrast', contrast)
@@ -42,7 +55,11 @@ export function PreferencesProvider({ children }: { children: React.ReactNode })
       root.style.setProperty('--text-scale', String(textScale / 100))
       const meta = document.querySelector('meta[name="theme-color"]')
       if (meta) {
-        meta.setAttribute('content', dark ? '#161310' : '#f6f1e6')
+        const brutal = visualStyle === 'brutal'
+        meta.setAttribute(
+          'content',
+          brutal ? (dark ? '#0d0d0d' : '#f4f4f0') : dark ? '#161310' : '#f6f1e6'
+        )
       }
     }
 
@@ -53,7 +70,7 @@ export function PreferencesProvider({ children }: { children: React.ReactNode })
     }
     media.addEventListener('change', listener)
     return () => media.removeEventListener('change', listener)
-  }, [theme, surface, contrast, reducedMotion, textScale])
+  }, [visualStyle, theme, surface, contrast, reducedMotion, textScale])
 
   return (
     <MotionConfig reducedMotion={reducedMotion === 'always' ? 'always' : 'user'}>

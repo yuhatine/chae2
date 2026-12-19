@@ -45,7 +45,7 @@ export default async function DiscoverPage({ params }: DiscoverPageProps) {
   return (
     <div className="container-content space-y-12 py-8 sm:py-12">
       <section className="border-b border-border pb-6">
-        <h1 className="font-display text-4xl leading-[1.05] text-balance sm:text-5xl">
+        <h1 className="page-title font-display text-4xl leading-[1.05] text-balance sm:text-5xl">
           {t('title')}
         </h1>
         <p className="mt-3 max-w-xl text-[0.95rem] leading-relaxed text-pretty text-muted-foreground">

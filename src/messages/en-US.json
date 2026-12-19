@@ -367,7 +367,14 @@
     "contrastDescription": "Use stronger text and border contrast.",
     "contrastNormal": "Normal",
     "contrastStrong": "Strong",
-    "dataCleared": "Local data cleared."
+    "dataCleared": "Local data cleared.",
+    "visualStyle": "Visual style",
+    "visualStyleDescription": "Choose the interface look. Reading behavior and saved data do not change.",
+    "styleBrutal": "Monochrome Brutalism",
+    "styleBrutalDescription": "High-contrast monochrome, square geometry, strong rules and bold type.",
+    "styleClassic": "Classic",
+    "styleClassicDescription": "Warm paper tones, serif headings and softer surfaces.",
+    "styleSelected": "Selected"
   },
   "errors": {
     "notFoundTitle": "Page not found",

@@ -28,7 +28,7 @@ export function ReaderToolbar({
       : t('chapterUntitled')
 
   return (
-    <div className="sticky top-0 z-30 border-b border-border bg-reader-bg/95 backdrop-blur-[2px]">
+    <div className="reader-toolbar sticky top-0 z-30 border-b border-border bg-reader-bg/95 backdrop-blur-[2px]">
       <div className="mx-auto flex min-h-14 w-full max-w-[92rem] flex-wrap items-center gap-x-4 gap-y-1 px-3 py-2 sm:px-5">
         <Link
           href={`/series/${series.id}`}
@@ -92,7 +92,7 @@ export function ReaderToolbar({
           <button
             type="button"
             onClick={onOpenControls}
-            className="inline-flex min-h-10 items-center rounded-sm border border-border-strong bg-surface px-3 text-sm font-medium text-foreground hover:bg-surface-alt"
+            className="control-border inline-flex min-h-10 items-center rounded-sm border border-border-strong bg-surface px-3 text-sm font-medium text-foreground hover:bg-surface-alt"
           >
             {t('controls')}
           </button>

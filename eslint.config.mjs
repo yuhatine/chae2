@@ -8,6 +8,7 @@ export default defineConfig([
   {
     ignores: [
       '.next/**',
+      '.next-visual/**',
       'node_modules/**',
       'coverage/**',
       'playwright-report/**',

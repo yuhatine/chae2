@@ -29,7 +29,7 @@ export function OfflineBanner() {
   return (
     <div
       role="status"
-      className="container-content flex items-center justify-between gap-3 border-b border-border bg-surface-alt px-4 py-2 text-sm text-foreground"
+      className="offline-bar container-content flex items-center justify-between gap-3 border-b border-border bg-surface-alt px-4 py-2 text-sm text-foreground"
     >
       <span>{t('offline')}</span>
       <span className="text-muted-foreground">{t('localOnly')}</span>

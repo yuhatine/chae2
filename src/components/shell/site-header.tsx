@@ -10,7 +10,7 @@ export async function SiteHeader() {
   const common = await getTranslations('common')
 
   return (
-    <header className="border-b border-border">
+    <header className="site-header border-b border-border">
       <div className="container-content flex min-h-16 items-center justify-between gap-4 py-2">
         <Link
           href="/"

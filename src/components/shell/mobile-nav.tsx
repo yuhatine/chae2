@@ -29,7 +29,7 @@ export function MobileNav() {
       <DialogTrigger asChild>
         <button
           type="button"
-          className="inline-flex min-h-11 items-center gap-2 rounded-sm px-2 text-sm font-medium text-foreground hover:bg-surface-alt md:hidden"
+          className="control-border inline-flex min-h-11 items-center gap-2 rounded-sm border border-border-strong px-2.5 text-sm font-medium text-foreground hover:bg-surface-alt md:hidden"
         >
           <MenuIcon />
           <span>{common('menu')}</span>

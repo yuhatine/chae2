@@ -32,8 +32,8 @@ client.
 
 ### Environment
 
-| Variable | Default | Meaning |
-| --- | --- | --- |
+| Variable       | Default                 | Meaning                                                                               |
+| -------------- | ----------------------- | ------------------------------------------------------------------------------------- |
 | `API_BASE_URL` | `http://127.0.0.1:8080` | Server-side comic API origin. May be a private address. Never exposed to the browser. |
 
 The browser never talks to the API origin directly. JSON requests go through
@@ -115,18 +115,37 @@ for confirmation and removes preferences, library, progress, and refresh
 metadata. Language selection remains in the locale cookie unless the cookie is
 cleared separately.
 
+## Visual styles
+
+Chae ships two complete visual styles. New installations start with
+**Monochrome Brutalism**: a strict black/white/gray system with square geometry,
+heavy rules, bold sans display type, inverted active navigation, and a hard
+offset shadow limited to dialogs and the featured cover. **Classic** retains the
+warm parchment palette, serif headings, vermilion accent, softened radii, and
+soft shadow.
+
+Switch styles in Settings > Appearance > Visual style. The choice applies
+immediately without a reload, persists in `chae-preferences` (schema version 2),
+propagates to other open tabs, and is applied by an inline head script before
+paint so there is no flash of the wrong style. Theme (system/light/dark),
+reading surface, contrast, and text scale remain independent and work in both
+styles. Both styles are fully translated and cover every route, dialog, menu,
+reader control, skeleton, and state. `DESIGN.md` documents the token tables and
+component rules.
+
 ## Design direction
 
 Reading this as: an editorial comic discovery and reading client for long-session
-readers, with a warm print-inspired visual language. Dials: ENERGY 2, RHYTHM 2,
-MOTION 1.
+readers. Dials: ENERGY 2, RHYTHM 2, MOTION 1. The current default, Monochrome
+Brutalism, uses one typographic voice (bold sans display), one structural motif
+(strong rules and inverted active states), and a monochrome palette. Classic
+keeps the earlier print-inspired language with warm paper tones.
 
-- Palette: warm parchment and ink neutrals with one vermilion accent. The accent
-  marks primary actions, links, and the wordmark period. It is not used as a
-  page-wide gradient or glow.
-- Typography: system UI sans with Japanese fallbacks for dense interface text,
-  and a Palatino/Iowan-style serif for titles. This keeps Japanese and Latin
-  scripts legible and avoids shipping webfont bytes, which matters for data use.
+- Brutal palette: monochrome only. Classic palette: warm parchment and ink with
+  one vermilion accent.
+- Typography: system UI sans with Japanese fallbacks. Brutalism uses bold sans
+  display type; Classic uses a Palatino/Iowan-style serif. Both avoid shipping
+  webfont bytes to keep data use low.
 - Covers are the focus: consistent 2:3 frames, explicit dimensions, and a
   typographic fallback when a cover is missing.
 - Dividers, whitespace, and a few surface changes replace stacked cards and
@@ -147,14 +166,21 @@ npm run format       # Prettier write
 npm run format:check # Prettier check
 npm run check        # format, lint, typecheck, tests, build
 npm run test:e2e     # Playwright browser tests (API and app must be running)
+npm run build:visual # build the isolated dist used by visual regression tests
 ```
 
 Playwright tests cover locale negotiation and persistence, discovery, search and
 filters, pagination, series detail, saving, the library refresh cycle and
 cooldown, import/export validation, offline behavior, reader progress and resume,
 paged keyboard navigation, auto-scroll, opt-in pinch zoom, Data Saver request
-counts, responsive layouts at five widths, contrast, focus visibility, and image
-requests staying on Chae's image gateway.
+counts, responsive layouts at five widths in both visual styles, contrast for
+both styles in light and dark, focus visibility, style switching (including across
+tabs while a reader is open), and image requests staying on Chae's image gateway.
+
+Visual regression snapshots use deterministic API fixtures served by
+`scripts/fixture-server.mjs` and an isolated `next start` instance built with
+`npm run build:visual` (dist `.next-visual`), so screenshots never depend on live
+upstream data. Baselines live in `e2e/visual.spec.ts-snapshots/`.
 
 ## Known limitations
 
@@ -169,3 +195,5 @@ requests staying on Chae's image gateway.
 - Auto-scroll is available in vertical layout only.
 - The API may return identical high and low resolution page URLs; Data Saver
   then saves prefetch and concurrency, not image bytes.
+- Visual regression baselines are captured on the same Linux Chromium build used
+  here; other platforms may need regenerated snapshots.

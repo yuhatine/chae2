@@ -1,28 +1,28 @@
-'use client';
+'use client'
 
-import {useLocale, useTranslations} from 'next-intl';
-import {usePathname, useRouter} from '@/i18n/navigation';
-import {locales, type AppLocale} from '@/i18n/routing';
-import {Select} from '@/components/ui/select';
+import { useLocale, useTranslations } from 'next-intl'
+import { usePathname, useRouter } from '@/i18n/navigation'
+import { locales, type AppLocale } from '@/i18n/routing'
+import { Select } from '@/components/ui/select'
 
 export const localeNames: Record<AppLocale, string> = {
   'en-US': 'English',
   'id-ID': 'Bahasa Indonesia',
   'ja-JP': '日本語',
   'es-ES': 'Español'
-};
+}
 
-export function LocaleSwitcher({compact = false, id}: {compact?: boolean; id?: string}) {
-  const t = useTranslations('common');
-  const locale = useLocale() as AppLocale;
-  const pathname = usePathname();
-  const router = useRouter();
+export function LocaleSwitcher({ compact = false, id }: { compact?: boolean; id?: string }) {
+  const t = useTranslations('common')
+  const locale = useLocale() as AppLocale
+  const pathname = usePathname()
+  const router = useRouter()
 
   const onChange = (next: string) => {
-    const query = typeof window === 'undefined' ? '' : window.location.search;
-    const href = query ? `${pathname}${query}` : pathname;
-    router.replace(href, {locale: next as AppLocale});
-  };
+    const query = typeof window === 'undefined' ? '' : window.location.search
+    const href = query ? `${pathname}${query}` : pathname
+    router.replace(href, { locale: next as AppLocale })
+  }
 
   const select = (
     <Select
@@ -38,9 +38,9 @@ export function LocaleSwitcher({compact = false, id}: {compact?: boolean; id?: s
         </option>
       ))}
     </Select>
-  );
+  )
 
-  if (id) return select;
+  if (id) return select
 
   return (
     <label className={compact ? 'block' : 'flex items-center gap-2'}>
@@ -49,5 +49,5 @@ export function LocaleSwitcher({compact = false, id}: {compact?: boolean; id?: s
       </span>
       {select}
     </label>
-  );
+  )
 }

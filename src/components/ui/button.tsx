@@ -30,10 +30,12 @@ export interface ButtonProps
   extends ButtonHTMLAttributes<HTMLButtonElement>, VariantProps<typeof buttonVariants> {}
 
 export function Button({ className, variant, size, type, ...props }: ButtonProps) {
+  const bordered = variant === 'secondary' || variant === 'destructive'
   return (
     <button
       type={type ?? 'button'}
-      className={cn(buttonVariants({ variant, size }), className)}
+      data-variant={variant ?? 'primary'}
+      className={cn(buttonVariants({ variant, size }), bordered && 'control-border', className)}
       {...props}
     />
   )

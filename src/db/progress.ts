@@ -90,21 +90,21 @@ export async function clearChapterProgress(chapterId: string): Promise<void> {
 export async function getProgressBySeries(
   seriesIds: string[]
 ): Promise<Record<string, ReadingProgress>> {
-  if (seriesIds.length === 0) return {};
+  if (seriesIds.length === 0) return {}
   try {
-    const db = await openProgress();
-    const wanted = new Set(seriesIds);
-    const records = await db.getAll('progress');
-    const out: Record<string, ReadingProgress> = {};
+    const db = await openProgress()
+    const wanted = new Set(seriesIds)
+    const records = await db.getAll('progress')
+    const out: Record<string, ReadingProgress> = {}
     for (const record of records) {
-      if (!wanted.has(record.seriesId)) continue;
-      const current = out[record.seriesId];
+      if (!wanted.has(record.seriesId)) continue
+      const current = out[record.seriesId]
       if (!current || record.updatedAt > current.updatedAt) {
-        out[record.seriesId] = record;
+        out[record.seriesId] = record
       }
     }
-    return out;
+    return out
   } catch {
-    return {};
+    return {}
   }
 }

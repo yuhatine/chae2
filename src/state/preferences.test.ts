@@ -26,6 +26,29 @@ describe('normalizePreferences', () => {
     expect(result.refreshIntervalMinutes).toBe(DEFAULT_PREFERENCES.refreshIntervalMinutes)
   })
 
+  it('defaults to Monochrome Brutalism and migrates older payloads', () => {
+    expect(DEFAULT_PREFERENCES.visualStyle).toBe('brutal')
+    expect(normalizePreferences({}).visualStyle).toBe('brutal')
+
+    const legacyV1 = {
+      theme: 'dark',
+      surface: 'ink',
+      textScale: 112.5,
+      readerLayout: 'paged',
+      dataSaver: true
+    }
+    const migrated = normalizePreferences(legacyV1)
+    expect(migrated.visualStyle).toBe('brutal')
+    expect(migrated.theme).toBe('dark')
+    expect(migrated.surface).toBe('ink')
+    expect(migrated.textScale).toBe(112.5)
+    expect(migrated.readerLayout).toBe('paged')
+    expect(migrated.dataSaver).toBe(true)
+
+    expect(normalizePreferences({ visualStyle: 'classic' }).visualStyle).toBe('classic')
+    expect(normalizePreferences({ visualStyle: 'unknown' }).visualStyle).toBe('brutal')
+  })
+
   it('keeps data-safe defaults', () => {
     expect(DEFAULT_PREFERENCES.pinchZoom).toBe(false)
     expect(DEFAULT_PREFERENCES.dataSaver).toBe(false)

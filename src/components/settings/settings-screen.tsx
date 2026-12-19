@@ -37,13 +37,13 @@ export function SettingsScreen({ locale }: { locale: string }) {
 
   return (
     <div className="grid gap-10 lg:grid-cols-[14rem_minmax(0,1fr)]">
-      <nav aria-label={t('title')} className="lg:sticky lg:top-6 lg:self-start">
+      <nav aria-label={t('title')} className="settings-nav lg:sticky lg:top-6 lg:self-start">
         <ul className="flex flex-wrap gap-x-4 gap-y-1 lg:flex-col lg:gap-y-1">
           {sections.map((section) => (
             <li key={section.id}>
               <a
                 href={`#${section.id}`}
-                className="inline-flex min-h-9 items-center rounded-sm px-1 text-sm font-medium text-muted-foreground hover:text-foreground"
+                className="settings-nav-link inline-flex min-h-9 items-center rounded-sm px-1 text-sm font-medium text-muted-foreground hover:text-foreground"
               >
                 {section.title}
               </a>

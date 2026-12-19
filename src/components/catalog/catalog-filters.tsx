@@ -309,7 +309,7 @@ export function CatalogFilters(props: CatalogFiltersProps) {
           {t('openFilters')}
         </Button>
       </div>
-      <aside className="hidden lg:block" aria-label={t('filters')}>
+      <aside className="filter-panel hidden lg:block" aria-label={t('filters')}>
         <h2 className="font-display text-xl">{t('filters')}</h2>
         <div className="mt-4">
           <FilterForm {...props} />

@@ -79,21 +79,8 @@ export function ReaderScreen({ series, chapter }: ReaderScreenProps) {
     state.setFit(fitPref)
   }, [hydrated, readerLayoutPref, directionPref, fitPref])
 
-  const requestRef = useRef<((page: number) => void) | null>(null)
-  const handlePageLoaded = useCallback(
-    (page: number) => {
-      if (prefetch <= 0) return
-      for (let offset = 1; offset <= prefetch; offset += 1) {
-        requestRef.current?.(page + offset)
-      }
-    },
-    [prefetch]
-  )
-
-  const loader = usePageLoader(images, { concurrency, onLoaded: handlePageLoaded })
-  useEffect(() => {
-    requestRef.current = loader.request
-  }, [loader.request])
+  const loader = usePageLoader(images, { concurrency })
+  const loadMarginPx = dataSaver ? 0 : prefetch * 480
 
   // Chapter initialization: load saved progress and clear the library's
   // new-chapter badge when this is the latest chapter. The screen is keyed by
@@ -115,20 +102,11 @@ export function ReaderScreen({ series, chapter }: ReaderScreenProps) {
   useEffect(() => {
     if (!vertical) return
     request(1)
-    for (let offset = 1; offset <= prefetch; offset += 1) {
-      request(1 + offset)
-    }
-  }, [vertical, prefetch, request, chapter.id])
+  }, [vertical, request, chapter.id])
 
-  const onVisiblePage = useCallback(
-    (page: number) => {
-      useReaderStore.getState().setCurrentPage(page)
-      if (vertical) {
-        request(page)
-      }
-    },
-    [request, vertical]
-  )
+  const onVisiblePage = useCallback((page: number) => {
+    useReaderStore.getState().setCurrentPage(page)
+  }, [])
 
   // Paged mode prefetches the next pages outside the React tree so only the
   // current page is rendered. Data Saver disables this entirely.
@@ -383,6 +361,8 @@ export function ReaderScreen({ series, chapter }: ReaderScreenProps) {
                 status={loader.status(image.page)}
                 dataSaver={dataSaver}
                 priority={index === 0}
+                loadMarginPx={loadMarginPx}
+                onRequest={loader.request}
                 onVisible={onVisiblePage}
                 onLoad={loader.markLoaded}
                 onError={loader.markError}

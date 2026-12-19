@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo, useSyncExternalStore } from 'react'
+import { useMemo, useSyncExternalStore } from 'react'
 import type { ChapterImage } from '@/lib/api/contracts'
 import type { PageStatus } from './image-src'
 
@@ -8,7 +8,6 @@ export type { PageStatus }
 
 interface LoaderOptions {
   concurrency: number
-  onLoaded?: (page: number) => void
 }
 
 /**
@@ -23,17 +22,12 @@ class PageLoadStore {
   private loaded = new Set<number>()
   private listeners = new Set<() => void>()
   private concurrency: number
-  private onLoaded?: (page: number) => void
 
   constructor(images: ChapterImage[], concurrency: number) {
     this.concurrency = Math.max(1, concurrency)
     for (let i = 1; i <= images.length; i += 1) {
       this.statuses.set(i, 'idle')
     }
-  }
-
-  setOnLoaded(callback: ((page: number) => void) | undefined): void {
-    this.onLoaded = callback
   }
 
   subscribe = (listener: () => void): (() => void) => {
@@ -75,7 +69,6 @@ class PageLoadStore {
     this.loaded.add(page)
     this.active.delete(page)
     this.statuses.set(page, 'loaded')
-    this.onLoaded?.(page)
     this.pump()
   }
 
@@ -98,7 +91,7 @@ class PageLoadStore {
  * prioritize the first visible page.
  */
 export function usePageLoader(images: ChapterImage[], options: LoaderOptions): PageLoader {
-  const { concurrency, onLoaded } = options
+  const { concurrency } = options
   const signature = images.map((image) => image.url).join('|')
   const store = useMemo(
     () => new PageLoadStore(images, concurrency),
@@ -107,11 +100,6 @@ export function usePageLoader(images: ChapterImage[], options: LoaderOptions): P
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [signature, concurrency]
   )
-
-  useEffect(() => {
-    store.setOnLoaded(onLoaded)
-    return () => store.setOnLoaded(undefined)
-  }, [store, onLoaded])
 
   const statuses = useSyncExternalStore(store.subscribe, store.getSnapshot, store.getSnapshot)
 

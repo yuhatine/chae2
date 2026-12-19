@@ -224,3 +224,82 @@ Before shipping each feature, review:
 - Have actual browser and build checks been run?
 
 If a design choice fails this checklist, revise it before adding more features.
+
+## 16. Implemented visual styles (Stage 2)
+
+Chae now ships two complete visual styles, selected under Settings > Appearance >
+Visual style. Monochrome Brutalism is the default for new installations; Classic
+keeps the earlier warm editorial language. Both share the same information
+architecture, components, behavior, and accessibility contract.
+
+### Selection and persistence
+
+- `data-style="brutal"` (default) or `data-style="classic"` is applied to `<html>`
+  by an inline head script before paint and kept live by the preferences provider.
+- The preference is stored in `chae-preferences` (schema version 2). Older
+  payloads migrate to Brutalism without changing theme, surface, reader, or data
+  settings.
+- Theme (`system`, `light`, `dark`) is independent of visual style and works in
+  both styles. Reading surface (`paper`, `ink`), text scale, and contrast remain
+  independent comfort settings.
+- Changing style never requires a reload and propagates across open tabs through
+  the storage event listener.
+
+### Monochrome Brutalism tokens
+
+| Token | Light | Dark |
+| --- | --- | --- |
+| background | `#f4f4f0` | `#0d0d0d` |
+| surface | `#ffffff` | `#141414` |
+| surface-alt | `#e7e7e2` | `#1f1f1e` |
+| foreground | `#0b0b0b` | `#f2f2ee` |
+| muted-foreground | `#575752` | `#b8b8b2` |
+| border | `#c9c9c4` | `#3a3a38` |
+| border-strong / accent | `#0b0b0b` | `#f2f2ee` |
+| accent-foreground | `#ffffff` | `#0b0b0b` |
+| reader-bg (paper) | `#fafaf8` | `#e8e8e3` |
+| reader-bg (ink) | `#161412` | `#0d0d0d` |
+| radius (xs, sm, md, pill) | `0` | `0` |
+| control border width | `2px` | `2px` |
+| raised shadow | `5px 5px 0 #0b0b0b` | `5px 5px 0 #f2f2ee` |
+
+- Type: display and UI use the system sans stack with Japanese fallbacks;
+  headings are weight 800 with tight tracking. Body text stays at comfortable
+  line height.
+- Rules: header and footer rules are 3px; section headings use a 3px rule.
+- Buttons: primary is solid ink with inverted text; secondary is a 2px outlined
+  surface; destructive is an outlined control inverted on hover. State is always
+  labelled in text, never color alone.
+- Nav: active destination is an inverted block with `aria-current`, the same
+  marker at every breakpoint.
+- Media: covers stay at 2:3, square corners, with a hard offset shadow reserved
+  for the featured cover and dialog panels.
+- Reader: surfaces remain neutral and calm; imagery is never framed with heavy
+  borders; controls keep 44px targets and the compact sticky toolbar.
+- Monochrome means monochrome: destructive and warning semantics use weight,
+  outline, and explicit labels rather than hue.
+
+### Classic tokens (refined)
+
+Classic keeps warm parchment and ink surfaces, the vermilion accent, serif
+display type, 2/4/7px radii, and the soft raised shadow. It is the same product
+with a quieter print character, not a fallback. All component variants, dialogs,
+reader controls, skeletons, and states are fully styled in Classic.
+
+### Shared component guidance
+
+- Buttons use `data-variant` and `control-border` so both styles keep explicit
+  border hierarchy.
+- Inputs and selects use the same control border token and visible labels.
+- Dialogs and sheets are squared in Brutalism and rounded in Classic; both use
+  the same focus handling, Escape behavior, and entrance motion that is disabled
+  under reduced motion.
+- Settings radio cards use native radio semantics with a visible "Selected"
+  label in addition to the border change.
+- Skeletons use neutral tokens only. Empty, error, and not-found panels share one
+  state panel treatment per style.
+- Reader page images render through the same-origin image gateway at natural
+  aspect ratios; Data Saver switches to API low-resolution variants when present
+  and otherwise reduces prefetch and concurrency.
+- Every surface restyled here must remain keyboard operable, screen-reader
+  labelled, and free of horizontal overflow at 360, 430, 768, 1366, and 1600px.

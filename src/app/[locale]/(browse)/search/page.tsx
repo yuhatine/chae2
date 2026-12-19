@@ -32,7 +32,7 @@ export default async function SearchPage({ params, searchParams }: SearchPagePro
   if (invalid) {
     return (
       <div className="container-content py-12">
-        <h1 className="font-display text-4xl">{t('title')}</h1>
+        <h1 className="page-title font-display text-4xl">{t('title')}</h1>
         <div className="mt-8">
           <EmptyState
             title={t('noResultsTitle')}
@@ -72,7 +72,7 @@ export default async function SearchPage({ params, searchParams }: SearchPagePro
   if (!filters.ok) {
     return (
       <div className="container-content py-12">
-        <h1 className="font-display text-4xl">{t('title')}</h1>
+        <h1 className="page-title font-display text-4xl">{t('title')}</h1>
         <div className="mt-8">
           <ErrorState error={filters.error} />
         </div>
@@ -83,7 +83,7 @@ export default async function SearchPage({ params, searchParams }: SearchPagePro
   if (!list.ok) {
     return (
       <div className="container-content py-12">
-        <h1 className="font-display text-4xl">{t('title')}</h1>
+        <h1 className="page-title font-display text-4xl">{t('title')}</h1>
         <div className="mt-8">
           <ErrorState error={list.error} />
         </div>
@@ -109,7 +109,7 @@ export default async function SearchPage({ params, searchParams }: SearchPagePro
   return (
     <div className="container-content py-8 sm:py-12">
       <header className="border-b border-border pb-6">
-        <h1 className="font-display text-4xl leading-tight sm:text-5xl">{t('title')}</h1>
+        <h1 className="page-title font-display text-4xl leading-tight sm:text-5xl">{t('title')}</h1>
         <p className="mt-3 max-w-2xl text-[0.95rem] leading-relaxed text-muted-foreground">
           {t('description')}
         </p>

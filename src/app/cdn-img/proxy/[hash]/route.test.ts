@@ -1,5 +1,5 @@
-import {beforeEach, describe, expect, it, vi} from 'vitest'
-import {GET} from '@/app/cdn-img/proxy/[hash]/route'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { GET } from '@/app/cdn-img/proxy/[hash]/route'
 
 const HASH = 'A'.repeat(43)
 const fetchMock = vi.fn()
@@ -10,7 +10,7 @@ beforeEach(() => {
 })
 
 function call(hash: string, request = new Request('http://localhost:3000/cdn-img/proxy/x')) {
-  return GET(request, {params: Promise.resolve({hash})})
+  return GET(request, { params: Promise.resolve({ hash }) })
 }
 
 describe('image gateway route', () => {
@@ -26,7 +26,7 @@ describe('image gateway route', () => {
     fetchMock.mockResolvedValue(
       new Response('jpeg-bytes', {
         status: 200,
-        headers: {'content-type': 'image/jpeg', etag: '"v1"'}
+        headers: { 'content-type': 'image/jpeg', etag: '"v1"' }
       })
     )
     const response = await call(HASH)
@@ -40,9 +40,9 @@ describe('image gateway route', () => {
   })
 
   it('forwards conditional requests and passes 304 through', async () => {
-    fetchMock.mockResolvedValue(new Response(null, {status: 304, headers: {etag: '"v1"'}}))
+    fetchMock.mockResolvedValue(new Response(null, { status: 304, headers: { etag: '"v1"' } }))
     const request = new Request('http://localhost:3000/cdn-img/proxy/x', {
-      headers: {'if-none-match': '"v1"'}
+      headers: { 'if-none-match': '"v1"' }
     })
     const response = await call(HASH, request)
     expect(response.status).toBe(304)
@@ -52,7 +52,7 @@ describe('image gateway route', () => {
 
   it('rejects non-image content', async () => {
     fetchMock.mockResolvedValue(
-      new Response('<html>nope</html>', {status: 200, headers: {'content-type': 'text/html'}})
+      new Response('<html>nope</html>', { status: 200, headers: { 'content-type': 'text/html' } })
     )
     const response = await call(HASH)
     expect(response.status).toBe(502)
@@ -62,7 +62,10 @@ describe('image gateway route', () => {
 
   it('maps upstream failures to safe JSON without leaking bodies', async () => {
     fetchMock.mockResolvedValue(
-      new Response('{"secret":"upstream"}', {status: 500, headers: {'content-type': 'application/json'}})
+      new Response('{"secret":"upstream"}', {
+        status: 500,
+        headers: { 'content-type': 'application/json' }
+      })
     )
     const response = await call(HASH)
     expect(response.status).toBe(502)
@@ -70,7 +73,7 @@ describe('image gateway route', () => {
     expect(body.error.code).toBe('image_fetch_failed')
     expect(JSON.stringify(body)).not.toContain('secret')
 
-    fetchMock.mockResolvedValue(new Response('', {status: 404}))
+    fetchMock.mockResolvedValue(new Response('', { status: 404 }))
     const missing = await call(HASH)
     expect(missing.status).toBe(404)
   })

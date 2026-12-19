@@ -367,7 +367,14 @@
     "contrastDescription": "文字と枠線のコントラストを強くします。",
     "contrastNormal": "標準",
     "contrastStrong": "強",
-    "dataCleared": "ローカルデータを削除しました。"
+    "dataCleared": "ローカルデータを削除しました。",
+    "visualStyle": "ビジュアルスタイル",
+    "visualStyleDescription": "インターフェースの見た目を選択します。読み方や保存データは変わりません。",
+    "styleBrutal": "モノクロ・ブルータリズム",
+    "styleBrutalDescription": "高コントラストのモノクローム、直角の形状、太い罫線と力強い書体。",
+    "styleClassic": "クラシック",
+    "styleClassicDescription": "温かみのある紙色、セリフ見出し、柔らかい面。",
+    "styleSelected": "選択中"
   },
   "errors": {
     "notFoundTitle": "ページが見つかりません",

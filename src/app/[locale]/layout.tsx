@@ -16,11 +16,7 @@ interface LocaleLayoutProps {
 }
 
 export const viewport: Viewport = {
-  colorScheme: 'light dark',
-  themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#f6f1e6' },
-    { media: '(prefers-color-scheme: dark)', color: '#161310' }
-  ]
+  colorScheme: 'light dark'
 }
 
 export function generateStaticParams() {
@@ -59,8 +55,15 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
   ])
 
   return (
-    <html lang={appLocale} data-theme="light" data-surface="paper" suppressHydrationWarning>
+    <html
+      lang={appLocale}
+      data-style="brutal"
+      data-theme="light"
+      data-surface="paper"
+      suppressHydrationWarning
+    >
       <head>
+        <meta name="theme-color" content="#f4f4f0" />
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
       <body>

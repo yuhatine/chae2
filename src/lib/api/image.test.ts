@@ -1,5 +1,5 @@
-import {describe, expect, it} from 'vitest'
-import {isImageProxyPath, resolveImageUrl} from './image'
+import { describe, expect, it } from 'vitest'
+import { isImageProxyPath, resolveImageUrl } from './image'
 
 const HASH = 'A'.repeat(43)
 

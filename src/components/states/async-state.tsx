@@ -28,7 +28,7 @@ export function ErrorState({
       className={
         compact
           ? 'border-l-2 border-destructive bg-surface-alt px-4 py-3 text-sm'
-          : 'mx-auto max-w-xl rounded-sm border border-border bg-surface px-6 py-8 text-center'
+          : 'state-panel mx-auto max-w-xl rounded-sm border border-border bg-surface px-6 py-8 text-center'
       }
     >
       <h2 className={compact ? 'font-sans text-base font-semibold' : 'font-display text-2xl'}>
@@ -70,7 +70,7 @@ export function EmptyState({
   actionLabel?: string
 }) {
   return (
-    <div className="rounded-sm border border-dashed border-border bg-surface px-6 py-10 text-center">
+    <div className="state-panel rounded-sm border border-dashed border-border bg-surface px-6 py-10 text-center">
       <h2 className="font-display text-2xl">{title}</h2>
       <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-muted-foreground">{body}</p>
       {actionHref && actionLabel ? (

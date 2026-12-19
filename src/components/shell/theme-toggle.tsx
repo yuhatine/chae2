@@ -24,13 +24,13 @@ export function ThemeToggle({ className }: { className?: string }) {
       type="button"
       onClick={cycle}
       disabled={!hydrated}
-      className={`inline-flex min-h-9 items-center gap-2 rounded-sm px-2 text-sm text-muted-foreground hover:bg-surface-alt hover:text-foreground ${className ?? ''}`}
+      className={`control-border inline-flex min-h-9 items-center gap-2 rounded-sm border border-border px-2 text-sm text-muted-foreground hover:bg-surface-alt hover:text-foreground ${className ?? ''}`}
       aria-label={`${t('theme')}: ${label}`}
       title={`${t('theme')}: ${label}`}
     >
       <span
         aria-hidden="true"
-        className="inline-block h-2.5 w-2.5 rounded-full border border-current"
+        className="theme-swatch inline-block h-2.5 w-2.5 rounded-full border border-current"
       />
       <span>{label}</span>
     </button>

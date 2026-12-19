@@ -9,12 +9,15 @@ Do not rebuild the application from scratch or discard working features. Inspect
 ## Task 2.1 — Audit the Existing Product
 
 ### Context
+
 Chae has been implemented through Stage 0 and Stage 1. The visual quality now needs a substantial upgrade.
 
 ### Goal
+
 Establish a repository-aware redesign plan before modifying components.
 
 ### Requirements
+
 - Inspect every route and state: discovery, search, series detail, library, reader, settings, dialogs, menus, loading, empty, error, offline, and not-found states.
 - Use installed browser/visual-testing tools and relevant harness skills to inspect screenshots at phone, tablet, laptop, and wide-desktop sizes.
 - Read `DESIGN.md`, `AGENTS.md`, `PLAN.md`, and previous stage requirements.
@@ -24,6 +27,7 @@ Establish a repository-aware redesign plan before modifying components.
 - Preserve API contracts, locale routing, library data, reading progress, settings, and all working functionality.
 
 ### Acceptance
+
 - The redesign scope covers the whole product.
 - Current UI weaknesses and planned changes are documented.
 - No user data or functional feature is discarded.
@@ -32,12 +36,15 @@ Establish a repository-aware redesign plan before modifying components.
 ## Task 2.2 — Build the Monochrome Brutalism Design System
 
 ### Context
+
 Monochrome Brutalism is the new primary visual direction. It should feel strong and editorial while remaining polished, readable, and comfortable for long reading sessions.
 
 ### Goal
+
 Create one cohesive reusable design system.
 
 ### Requirements
+
 - Use a strict monochrome palette: black, white, and a controlled range of neutral grays. Avoid colorful accents, blue/indigo/purple, gradients, glass effects, and ornamental color.
 - Use strong contrast, deliberate typography, clear grid structure, bold alignment, and intentional whitespace.
 - Prefer square or minimally rounded geometry, crisp rectangular surfaces, strong outlines, and deliberate dividers over soft rounded cards.
@@ -53,6 +60,7 @@ Create one cohesive reusable design system.
 - Ensure the system works across all locales and responsive sizes.
 
 ### Acceptance
+
 - A documented token system and reusable component variants exist.
 - Monochrome Brutalism is coherent across the app.
 - Typography, contrast, spacing, borders, and geometry are consistent.
@@ -61,12 +69,15 @@ Create one cohesive reusable design system.
 ## Task 2.3 — Add a Visual Style Switch in Settings
 
 ### Context
+
 Users must be able to choose the visual style. Monochrome Brutalism is the new default, but users can switch to the existing/standard style.
 
 ### Goal
+
 Implement a persistent, accessible appearance-style preference.
 
 ### Requirements
+
 - Add a clearly named **Visual Style** setting in Appearance.
 - Provide at least two complete options:
   1. **Monochrome Brutalism** — the new high-contrast monochrome design.
@@ -82,6 +93,7 @@ Implement a persistent, accessible appearance-style preference.
 - Migrate existing appearance preferences safely without overwriting unrelated settings.
 
 ### Acceptance
+
 - Monochrome Brutalism is the default for new users.
 - Users can switch between both styles in Settings.
 - The preference persists across reloads and navigation.
@@ -91,12 +103,15 @@ Implement a persistent, accessible appearance-style preference.
 ## Task 2.4 — Redesign Every Chae Surface
 
 ### Context
+
 A design system is only successful when applied consistently. All user-facing surfaces and edge states must be redesigned.
 
 ### Goal
+
 Bring the entire product into alignment with the new visual direction.
 
 ### Requirements
+
 Redesign and verify all applicable areas:
 
 - **Global shell:** header, desktop/mobile navigation, search, locale selector, theme controls, settings entry, footer, overlays.
@@ -108,6 +123,7 @@ Redesign and verify all applicable areas:
 - **System states:** skeletons, empty states, errors, offline indicators, rate-limit feedback, dialogs, sheets, toasts, tooltips, menus, not-found pages.
 
 Design guidance:
+
 - Use editorial composition and intentional information density. Do not simply put every section inside a rounded card.
 - Make primary actions obvious through hierarchy and placement, not excessive color or icons.
 - Keep cover ratios consistent and prevent layout shift.
@@ -118,6 +134,7 @@ Design guidance:
 - Keep all copy localized. Do not introduce fake content or dead controls.
 
 ### Acceptance
+
 - All routes and states use the selected visual style.
 - No major page retains the old default component styling.
 - Desktop and mobile layouts are intentionally designed, not mechanically rescaled.
@@ -127,12 +144,15 @@ Design guidance:
 ## Task 2.5 — Responsive, Accessibility, and Visual Regression Verification
 
 ### Context
+
 A full redesign can introduce regressions in layout, interaction, readability, and accessibility.
 
 ### Goal
+
 Verify the redesign systematically before shipping.
 
 ### Requirements
+
 - Use installed browser automation and visual-testing skills/tools to inspect both styles at:
   - Small phone: approximately 360 × 800.
   - Large phone: approximately 430 × 930.
@@ -152,6 +172,7 @@ Verify the redesign systematically before shipping.
 - Update README or project docs to explain the Visual Style setting and both styles.
 
 ### Acceptance
+
 - Both visual styles pass responsive checks.
 - No major accessibility regression is introduced.
 - Existing product features still pass their tests.

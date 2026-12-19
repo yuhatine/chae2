@@ -22,7 +22,7 @@ export function RouteError({
 
   return (
     <div className="container-content py-16">
-      <div className="mx-auto max-w-xl rounded-sm border border-border bg-surface px-6 py-8 text-center">
+      <div className="state-panel mx-auto max-w-xl rounded-sm border border-border bg-surface px-6 py-8 text-center">
         <h1 className="font-display text-3xl">{t('errorTitle')}</h1>
         <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{t('errorBody')}</p>
         <div className="mt-5 flex flex-wrap justify-center gap-2">

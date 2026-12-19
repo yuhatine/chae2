@@ -11,6 +11,8 @@ interface VerticalPageProps {
   status: PageStatus
   dataSaver: boolean
   priority?: boolean
+  loadMarginPx: number
+  onRequest: (page: number) => void
   onVisible: (page: number) => void
   onLoad: (page: number) => void
   onError: (page: number) => void
@@ -22,6 +24,8 @@ export function VerticalReaderPage({
   status,
   dataSaver,
   priority,
+  loadMarginPx,
+  onRequest,
   onVisible,
   onLoad,
   onError,
@@ -29,6 +33,23 @@ export function VerticalReaderPage({
 }: VerticalPageProps) {
   const t = useTranslations('reader')
   const containerRef = useRef<HTMLDivElement>(null)
+
+  // Prefetch a bounded distance below the viewport instead of chaining
+  // speculative loads through the whole chapter.
+  useEffect(() => {
+    const node = containerRef.current
+    if (!node) return
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) onRequest(image.page)
+        }
+      },
+      { rootMargin: `0px 0px ${Math.max(0, loadMarginPx)}px 0px` }
+    )
+    observer.observe(node)
+    return () => observer.disconnect()
+  }, [image.page, loadMarginPx, onRequest])
 
   useEffect(() => {
     const node = containerRef.current

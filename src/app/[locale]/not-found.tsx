@@ -5,9 +5,9 @@ export default async function NotFound() {
   const t = await getTranslations('errors')
   return (
     <main id="main" className="container-content py-16">
-      <div className="mx-auto max-w-xl">
-        <p className="font-display text-5xl text-accent">404</p>
-        <h1 className="mt-2 font-display text-3xl">{t('notFoundTitle')}</h1>
+      <div className="state-panel mx-auto max-w-xl border border-border p-6 sm:p-10">
+        <p className="page-title font-display text-5xl text-accent">404</p>
+        <h1 className="mt-2 font-display text-3xl font-extrabold">{t('notFoundTitle')}</h1>
         <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{t('notFoundBody')}</p>
         <Link
           href="/"

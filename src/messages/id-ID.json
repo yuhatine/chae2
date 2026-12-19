@@ -367,7 +367,14 @@
     "contrastDescription": "Gunakan kontras teks dan garis tepi yang lebih kuat.",
     "contrastNormal": "Normal",
     "contrastStrong": "Kuat",
-    "dataCleared": "Data lokal dihapus."
+    "dataCleared": "Data lokal dihapus.",
+    "visualStyle": "Gaya tampilan",
+    "visualStyleDescription": "Pilih tampilan antarmuka. Perilaku membaca dan data tersimpan tidak berubah.",
+    "styleBrutal": "Brutalisme Monokrom",
+    "styleBrutalDescription": "Kontras tinggi monokrom, bentuk siku, garis tegas, dan huruf tebal.",
+    "styleClassic": "Klasik",
+    "styleClassicDescription": "Nada kertas hangat, judul serif, dan permukaan lebih lembut.",
+    "styleSelected": "Terpilih"
   },
   "errors": {
     "notFoundTitle": "Halaman tidak ditemukan",
