@@ -5,6 +5,9 @@ search and filters, series detail, a local library, an enhanced reader, and
 complete reading and data-use settings. It has no accounts and no server-side
 user profiles: library, progress, and preferences stay in the browser.
 
+Live site: https://chae.yuhatine.cv  
+Backend: https://github.com/yuhatine/comic-api
+
 ## Stack
 
 - Next.js 16.5 (App Router), React 19, TypeScript strict.
@@ -197,3 +200,7 @@ upstream data. Baselines live in `e2e/visual.spec.ts-snapshots/`.
   then saves prefetch and concurrency, not image bytes.
 - Visual regression baselines are captured on the same Linux Chromium build used
   here; other platforms may need regenerated snapshots.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
