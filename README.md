@@ -61,12 +61,40 @@ SPRING_PROFILES_ACTIVE=default IMAGE_HMAC_KEY=$(openssl rand -hex 32) mvn spring
 
 # Production package (includes the compiled Vaadin frontend bundle)
 mvn -B -Pproduction -DskipTests package
-
-# Run the single deployable artifact
-IMAGE_HMAC_KEY=$(openssl rand -hex 32) PORT=8080 java -jar target/chae.jar
 ```
 
-The application listens on port `8080` by default. `LISTEN_ADDR` (`:8080` or `host:port`) remains supported; `PORT` overrides the port and `LISTEN_ADDR_IP` overrides the bind address.
+### Run the production JAR
+
+The application is a standard executable Spring Boot JAR. Build it with the `-Pproduction` command above, then run it with `java -jar`:
+
+```sh
+java -jar target/chae.jar
+```
+
+The application listens on port `8080` by default and serves both the REST API and the Vaadin UI from that single process. Typical overrides:
+
+```sh
+# Choose a port and a persistent image HMAC key (64 hex characters)
+PORT=8080 IMAGE_HMAC_KEY=$(openssl rand -hex 32) java -jar target/chae.jar
+
+# Keep the legacy LISTEN_ADDR form (":8080" or "host:port")
+LISTEN_ADDR=:8080 java -jar target/chae.jar
+```
+
+- `IMAGE_HMAC_KEY` is optional: when unset an ephemeral key is generated (with a startup warning) and image proxy references become invalid after restart.
+- `proxies.txt` in the working directory is picked up automatically (`PROXY_FILE` overrides the path).
+- `LISTEN_ADDR` remains supported; `PORT` overrides the port and `LISTEN_ADDR_IP` overrides the bind address.
+- A plain `mvn package` (without `-Pproduction`) produces a development-mode JAR that expects Vaadin dev tooling; use the `-Pproduction` JAR for running and deployment.
+
+Verify the running process:
+
+```sh
+curl http://127.0.0.1:8080/healthz
+# {"ok":true,"status":"live"}
+curl http://127.0.0.1:8080/readyz
+# {"ok":true,"status":"ready"}
+curl -H 'Accept: application/json' http://127.0.0.1:8080/
+```
 
 ### Health checks
 
