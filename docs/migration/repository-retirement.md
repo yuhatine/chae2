@@ -60,3 +60,10 @@ ANON_CHAE_HTTP=200
 ## Addendum: repository reset to `yuhatine/chae2`
 
 After the retirement record above, the repository was recreated as `yuhatine/chae2` so GitHub would calculate language statistics from a fresh repository ID (the old `yuhatine/Chae` stats remained frozen on the pre-migration Next.js tree despite pushes and a default-branch refresh attempt). Full history from `/root/chae` was pushed to `yuhatine/chae2`, metadata/topics/homepage were configured, and the old `yuhatine/Chae` repository was deleted and verified absent. A verified pre-reset bundle remains at `/root/backups/Chae-pre-chae2-20261223T072236Z.bundle`. The canonical repository is `https://github.com/yuhatine/chae2`.
+
+Evidence of the reset:
+
+- `yuhatine/chae2` created public, default branch `main`, description set, homepage `https://chae.yuhatine.cv`, MIT license detected, topics `accessibility, comic, comic-reader, i18n, icu4j, java, maven, monochrome, neobrutalism, rest-api, spring-boot, vaadin`.
+- `GET /repos/yuhatine/chae2/languages` returned `{"Java":489616,"CSS":39826,"JavaScript":17837}` (Java dominant; TypeScript gone).
+- `gh api -X DELETE repos/yuhatine/Chae` exited 0 at `2026-12-23T07:25:22Z`; `gh api repos/yuhatine/Chae` and anonymous `https://api.github.com/repos/yuhatine/Chae` both returned HTTP 404.
+- `gh api repos/yuhatine/chae2` returned `200` with `public`; local `origin` now points to `https://github.com/yuhatine/chae2.git`.
