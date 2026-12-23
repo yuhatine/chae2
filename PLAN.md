@@ -1,11 +1,11 @@
 # Chae Repository Consolidation and Java Rewrite Plan
 
 Status: repository-aware plan written after auditing both repositories, their source, tests, contracts, data, CI and deployment state.
-Authoritative clone: `/root/chae` (`yuhatine/Chae`). Legacy API clone: `/root/comic-api` (`yuhatine/comic-api`).
+Authoritative clone: `/root/chae` (`yuhatine/chae2`). Legacy API clone: `/root/comic-api` (`yuhatine/comic-api`).
 
 ## 1. Objective and final state
 
-One repository, `yuhatine/Chae`, containing one cohesive Spring Boot application:
+One repository, `yuhatine/chae2`, containing one cohesive Spring Boot application:
 
 - Spring Boot REST API with the exact public contract of the Go/Echo API.
 - Vaadin Flow frontend with the complete Chae product, sharing application/domain services with the REST controllers (no loopback HTTP).
@@ -16,7 +16,7 @@ One repository, `yuhatine/Chae`, containing one cohesive Spring Boot application
 
 | Repository | HEAD | State |
 | --- | --- | --- |
-| `yuhatine/Chae` | `3548aac` | clean, no tags/releases, no workflows |
+| `yuhatine/chae2` | `3548aac` | clean, no tags/releases, no workflows |
 | `yuhatine/comic-api` | `9803c19` | clean, untracked ignored `proxies.txt`, no tags/releases, no workflows |
 
 - Backups: `git bundle` of all refs for both repositories, verified with `git bundle verify`, stored outside the repositories (`/tmp/opencode/backups/*-20261223T045617Z.bundle`). The bundles are the recovery path until retirement.
@@ -89,7 +89,7 @@ Detailed in `docs/migration/data-migration.md`. Browser storage stays canonical:
 
 ## 9. CI/CD and deployment
 
-GitHub Actions workflow for `yuhatine/Chae`: JDK 25 (Temurin), Maven cache, `mvn -B verify` (format check, compile, unit/integration tests, package), artifact upload. Dependency review and secret scanning enabled where available. No deployment step until real credentials exist; this is documented rather than faked. Old Go/Node workflows are removed after the Java replacement passes (none exist today).
+GitHub Actions workflow for `yuhatine/chae2`: JDK 25 (Temurin), Maven cache, `mvn -B verify` (format check, compile, unit/integration tests, package), artifact upload. Dependency review and secret scanning enabled where available. No deployment step until real credentials exist; this is documented rather than faked. Old Go/Node workflows are removed after the Java replacement passes (none exist today).
 
 Deployment: one executable Spring Boot JAR behind a reverse proxy/Cloudflare Tunnel, trusted CIDRs configured, `proxies.txt` mounted outside Git, `IMAGE_HMAC_KEY` provided.
 
@@ -100,7 +100,7 @@ Deployment: one executable Spring Boot JAR behind a reverse proxy/Cloudflare Tun
 3. Data migration verification from seeded legacy localStorage/IndexedDB.
 4. Production JAR build, startup, `/healthz`/`/readyz`, API smoke tests.
 5. README, DESIGN, OpenAPI and migration docs updated.
-6. Clean CI on `yuhatine/Chae`.
+6. Clean CI on `yuhatine/chae2`.
 
 ## 11. Ordered tasks
 
@@ -115,11 +115,11 @@ All must be true before deletion:
 1. Chae contains the replacement source, docs, licenses, workflow and assets.
 2. API commits are archived in the bundle and referenced in provenance docs.
 3. Verified backup exists outside the GitHub repository.
-4. CI on `yuhatine/Chae` is green.
+4. CI on `yuhatine/chae2` is green.
 5. Production JAR builds, starts, and `/healthz` + `/readyz` pass.
 6. API contract tests and Vaadin journey tests pass.
 7. No deployment, issue, release, asset or docs dependency requires the old repository.
-8. `yuhatine/Chae` is confirmed as the sole intended surviving repository.
+8. `yuhatine/chae2` is confirmed as the sole intended surviving repository.
 If any criterion fails, the old repository stays and the exact blocker is reported.
 
 ## Execution status

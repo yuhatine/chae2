@@ -1,6 +1,6 @@
 # Frontend Feature Inventory
 
-Source of truth: `yuhatine/Chae` at `3548aac` (Next.js 16, React 19, TypeScript, Zustand, idb, next-intl).
+Source of truth: `yuhatine/Chae` at `3548aac` (the repository was later recreated as `yuhatine/chae2` with the same content; Next.js 16, React 19, TypeScript, Zustand, idb, next-intl).
 
 ## Routes
 

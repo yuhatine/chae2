@@ -56,3 +56,7 @@ ANON_CHAE_HTTP=200
 - `/root/backups/Chae-20261223T045617Z.bundle` (all refs, complete history)
 - `/root/backups/comic-api-20261223T045617Z.bundle` (all refs, complete history)
 - The original local clone `/root/comic-api` was left on disk untouched (its remote now returns 404).
+
+## Addendum: repository reset to `yuhatine/chae2`
+
+After the retirement record above, the repository was recreated as `yuhatine/chae2` so GitHub would calculate language statistics from a fresh repository ID (the old `yuhatine/Chae` stats remained frozen on the pre-migration Next.js tree despite pushes and a default-branch refresh attempt). Full history from `/root/chae` was pushed to `yuhatine/chae2`, metadata/topics/homepage were configured, and the old `yuhatine/Chae` repository was deleted and verified absent. A verified pre-reset bundle remains at `/root/backups/Chae-pre-chae2-20261223T072236Z.bundle`. The canonical repository is `https://github.com/yuhatine/chae2`.

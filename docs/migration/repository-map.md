@@ -54,3 +54,7 @@ PLAN.md              Migration plan
 - `proxies.txt` is never copied into Git; it is gitignored and only `.example` templates are committed.
 - No `.env`, tokens, private keys, or personal data are committed.
 - Local screenshots and build outputs are gitignored.
+
+## Follow-up repository reset (2026-12-23)
+
+GitHub's cached language statistics still showed the pre-migration Next.js snapshot (TypeScript 345,237 bytes, JavaScript 17,227 bytes, CSS 13,536 bytes - an exact byte match with the old `3548aac` tree) even after several pushes. To force a fresh Linguist calculation, the complete history was pushed to a new public repository, `yuhatine/chae2` (new repository ID, default branch `main`), with the same description, MIT license, homepage `https://chae.yuhatine.cv`, and Java/Spring Boot/Vaadin topics. The old `yuhatine/Chae` repository was deleted after the new repository was verified. The canonical remote is now `https://github.com/yuhatine/chae2.git`.
