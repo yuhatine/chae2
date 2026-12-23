@@ -188,7 +188,7 @@ public class LibraryView extends MainLayout {
         upload.setAutoUpload(true);
         upload.setUploadButton(new Button(Ui.tr("library.import")));
         actions.add(upload);
-        upload.addFailedListener(event -> showNotice(Ui.tr("library.importError")));
+        upload.addFileRejectedListener(event -> showNotice(Ui.tr("library.importError")));
 
         Button clear = new Button(Ui.tr("library.reset"), event -> confirmClear());
         clear.addThemeVariants(ButtonVariant.LUMO_TERTIARY);

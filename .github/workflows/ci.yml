@@ -20,10 +20,10 @@ jobs:
     timeout-minutes: 30
     steps:
       - name: Check out repository
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
 
       - name: Set up Java 25
-        uses: actions/setup-java@v5
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: "25"
@@ -36,7 +36,7 @@ jobs:
         run: mvn -B -ntp -Pproduction -DskipTests package
 
       - name: Upload application artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: chae-jar
           path: target/chae.jar
@@ -45,5 +45,11 @@ jobs:
 
       - name: Scan tracked files for accidentally committed secrets
         run: |
-          git ls-files | grep -E '(^|/)(proxies\.txt|\.env)$' && exit 1 || true
-          ! git grep -nIE 'ghp_[A-Za-z0-9]{20,}|github_pat_|BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY' -- $(git ls-files)
+          if git ls-files | grep -qE '(^|/)(proxies\.txt|\.env)$'; then
+            echo "A tracked file looks like a secret file (proxies.txt or .env)."
+            exit 1
+          fi
+          if git ls-files | grep -v '^.github/workflows/ci.yml$' | xargs -r grep -nIE 'ghp_[A-Za-z0-9]{20,}|github_pat_|BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY'; then
+            echo "A tracked file contains a possible secret."
+            exit 1
+          fi
