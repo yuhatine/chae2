@@ -24,25 +24,44 @@ class ResponseCacheTest {
     void coalescesConcurrentLoads() throws Exception {
         ResponseCache cache = new ResponseCache(100, 1 << 20);
         AtomicInteger loads = new AtomicInteger();
-        CountDownLatch started = new CountDownLatch(1);
+        CountDownLatch loaderStarted = new CountDownLatch(1);
+        CountDownLatch releaseLoader = new CountDownLatch(1);
         ExecutorService executor = Executors.newFixedThreadPool(4);
-        List<Future<byte[]>> futures = new ArrayList<>();
-        for (int i = 0; i < 4; i++) {
+        try {
+            ResponseCache.Loader loader = () -> {
+                loads.incrementAndGet();
+                loaderStarted.countDown();
+                try {
+                    releaseLoader.await(5, TimeUnit.SECONDS);
+                } catch (InterruptedException ex) {
+                    Thread.currentThread().interrupt();
+                }
+                return "value".getBytes(StandardCharsets.UTF_8);
+            };
+            List<Future<byte[]>> futures = new ArrayList<>();
+            // First caller owns the in-flight load.
             futures.add(executor.submit(() -> cache.getOrLoad("key", Duration.ofMinutes(1),
-                    Duration.ofSeconds(5), () -> {
-                        loads.incrementAndGet();
-                        started.countDown();
-                        Thread.sleep(150);
-                        return "value".getBytes(StandardCharsets.UTF_8);
-                    })));
+                    Duration.ofSeconds(5), loader)));
+            assertThat(loaderStarted.await(5, TimeUnit.SECONDS)).isTrue();
+            // Remaining callers arrive while the load is blocked and must join it.
+            for (int i = 0; i < 3; i++) {
+                futures.add(executor.submit(() -> cache.getOrLoad("key", Duration.ofMinutes(1),
+                        Duration.ofSeconds(5), loader)));
+            }
+            long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
+            while (cache.stats().coalesced() < 3 && System.nanoTime() < deadline) {
+                Thread.sleep(10);
+            }
+            releaseLoader.countDown();
+            for (Future<byte[]> future : futures) {
+                assertThat(new String(future.get(5, TimeUnit.SECONDS), StandardCharsets.UTF_8))
+                        .isEqualTo("value");
+            }
+        } finally {
+            executor.shutdownNow();
         }
-        started.await(5, TimeUnit.SECONDS);
-        for (Future<byte[]> future : futures) {
-            assertThat(new String(future.get(5, TimeUnit.SECONDS), StandardCharsets.UTF_8)).isEqualTo("value");
-        }
-        executor.shutdownNow();
         assertThat(loads.get()).isEqualTo(1);
-        assertThat(cache.stats().coalesced()).isGreaterThanOrEqualTo(1);
+        assertThat(cache.stats().coalesced()).isEqualTo(3);
         assertThat(new String(cache.get("key"), StandardCharsets.UTF_8)).isEqualTo("value");
         assertThat(cache.stats().hits()).isGreaterThanOrEqualTo(1);
     }
