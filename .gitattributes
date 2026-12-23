@@ -1,0 +1,4 @@
+# Vaadin precompiled frontend bundles are generated binary archives and must
+# not affect GitHub language statistics.
+src/main/bundles/*.bundle binary linguist-generated=true
+src/main/frontend/generated/** linguist-generated=true
