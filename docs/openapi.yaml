@@ -1,0 +1,798 @@
+openapi: 3.0.3
+info:
+  title: Anonymous Comic REST API
+  version: 1.0.0
+  description: >
+    Read-only JSON API for comic metadata. All public JSON endpoints live under
+    /v1. Image bytes are streamed from /cdn-img/proxy/{hash}. Success responses
+    use {"ok": true, "data": ...}; errors use {"ok": false, "error": {...}}.
+servers:
+  - url: http://localhost:8080
+tags:
+  - name: meta
+  - name: catalog
+  - name: series
+  - name: chapters
+  - name: images
+paths:
+  /:
+    get:
+      tags: [meta]
+      summary: Service metadata
+      responses:
+        "200":
+          description: Service metadata JSON
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Metadata"
+  /healthz:
+    get:
+      tags: [meta]
+      summary: Liveness probe
+      responses:
+        "200":
+          description: Process is alive
+  /readyz:
+    get:
+      tags: [meta]
+      summary: Readiness probe
+      responses:
+        "200":
+          description: Egress and upstream circuit are ready
+        "503":
+          description: Not ready
+  /v1/home:
+    get:
+      tags: [catalog]
+      summary: Aggregated home page
+      parameters:
+        - $ref: "#/components/parameters/Limit30"
+      responses:
+        "200":
+          description: Home aggregation
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Success"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/Home"
+        "502": { $ref: "#/components/responses/UpstreamError" }
+  /v1/series:
+    get:
+      tags: [catalog]
+      summary: Catalog and search
+      parameters:
+        - $ref: "#/components/parameters/Q"
+        - $ref: "#/components/parameters/Type"
+        - $ref: "#/components/parameters/Status"
+        - $ref: "#/components/parameters/Format"
+        - $ref: "#/components/parameters/Subformat"
+        - $ref: "#/components/parameters/Genre"
+        - $ref: "#/components/parameters/Theme"
+        - $ref: "#/components/parameters/Author"
+        - $ref: "#/components/parameters/Artist"
+        - $ref: "#/components/parameters/MinChapters"
+        - $ref: "#/components/parameters/Sort"
+        - $ref: "#/components/parameters/SortOrder"
+        - $ref: "#/components/parameters/Page"
+        - $ref: "#/components/parameters/Offset"
+        - $ref: "#/components/parameters/Limit100"
+      responses:
+        "200":
+          description: Catalog page
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Success"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/SeriesList"
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+  /v1/series/latest:
+    get:
+      tags: [catalog]
+      summary: Latest updates
+      parameters:
+        - $ref: "#/components/parameters/Limit100"
+        - $ref: "#/components/parameters/Page"
+        - $ref: "#/components/parameters/Offset"
+      responses:
+        "200":
+          description: Catalog page
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Success"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/SeriesList"
+  /v1/series/new:
+    get:
+      tags: [catalog]
+      summary: New series
+      parameters:
+        - $ref: "#/components/parameters/Limit100"
+        - $ref: "#/components/parameters/Page"
+        - $ref: "#/components/parameters/Offset"
+      responses:
+        "200":
+          description: Catalog page
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Success"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/SeriesList"
+  /v1/series/popular:
+    get:
+      tags: [catalog]
+      summary: Popular series by period
+      parameters:
+        - name: period
+          in: query
+          schema:
+            type: string
+            enum: [daily, weekly, all_time]
+            default: daily
+        - $ref: "#/components/parameters/Cursor"
+        - $ref: "#/components/parameters/Limit100"
+      responses:
+        "200":
+          description: Popular page
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Success"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/PopularList"
+        "400": { $ref: "#/components/responses/BadRequest" }
+  /v1/series/recommendations/lists:
+    get:
+      tags: [catalog]
+      summary: Curated recommendation collections
+      responses:
+        "200":
+          description: Collection metadata
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Success"
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: "#/components/schemas/RecommendationList"
+  /v1/series/recommendations/{slug}:
+    get:
+      tags: [catalog]
+      summary: One recommendation collection
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: "^[a-z0-9][a-z0-9-]{0,127}$"
+      responses:
+        "200":
+          description: Recommendation collection
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Success"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/Recommendation"
+        "400": { $ref: "#/components/responses/BadRequest" }
+  /v1/taxonomies/{type}:
+    get:
+      tags: [catalog]
+      summary: Taxonomy listing
+      parameters:
+        - name: type
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [genre, theme, format, subformat, author, artist]
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 200
+            default: 100
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+      responses:
+        "200":
+          description: Taxonomy page
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Success"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/TaxonomyList"
+        "400": { $ref: "#/components/responses/BadRequest" }
+  /v1/filters:
+    get:
+      tags: [catalog]
+      summary: Filter discovery document
+      responses:
+        "200":
+          description: Available filters and taxonomies
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Success"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/FilterOptions"
+  /v1/series/{id}:
+    get:
+      tags: [series]
+      summary: Series detail
+      parameters:
+        - $ref: "#/components/parameters/SeriesID"
+      responses:
+        "200":
+          description: Series detail
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Success"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/Series"
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/series/{id}/similar:
+    get:
+      tags: [series]
+      summary: Similar series
+      parameters:
+        - $ref: "#/components/parameters/SeriesID"
+      responses:
+        "200":
+          description: Similar series
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Success"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/SimilarSeries"
+  /v1/series/{id}/reviews:
+    get:
+      tags: [series]
+      summary: Public reviews
+      parameters:
+        - $ref: "#/components/parameters/SeriesID"
+        - $ref: "#/components/parameters/Cursor"
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 10
+      responses:
+        "200":
+          description: Review page
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Success"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/Reviews"
+  /v1/series/{id}/chapters:
+    get:
+      tags: [chapters]
+      summary: Chapter listing
+      parameters:
+        - $ref: "#/components/parameters/SeriesID"
+        - $ref: "#/components/parameters/Cursor"
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 24
+        - name: sort_order
+          in: query
+          schema:
+            type: string
+            enum: [asc, desc]
+            default: desc
+        - name: all
+          in: query
+          description: Retrieve up to 50 pages of chapters.
+          schema:
+            type: boolean
+            default: false
+      responses:
+        "200":
+          description: Chapter page
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Success"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/ChapterList"
+  /v1/chapters/{id}:
+    get:
+      tags: [chapters]
+      summary: Chapter detail with page image references
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Chapter UUID or supported Shinigami chapter URL.
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Chapter detail
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Success"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/Chapter"
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /cdn-img/proxy/{hash}:
+    get:
+      tags: [images]
+      summary: Stream a validated CDN image
+      description: >
+        Returns image bytes with safe cache headers. Never redirects and never
+        exposes the upstream CDN host or path. Unknown hashes return 404,
+        malformed hashes return 400, and invalid or oversized upstream images
+        return 502.
+      parameters:
+        - name: hash
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: "^[A-Za-z0-9_-]{43}$"
+        - name: If-None-Match
+          in: header
+          schema:
+            type: string
+        - name: If-Modified-Since
+          in: header
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Image bytes
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+            ETag:
+              schema:
+                type: string
+          content:
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
+            image/png:
+              schema:
+                type: string
+                format: binary
+            image/webp:
+              schema:
+                type: string
+                format: binary
+        "304":
+          description: Not modified
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "502": { $ref: "#/components/responses/UpstreamError" }
+components:
+  parameters:
+    Q:
+      name: q
+      in: query
+      schema: { type: string, maxLength: 256 }
+    Type:
+      name: type
+      in: query
+      schema: { type: string, enum: [project, mirror] }
+    Status:
+      name: status
+      in: query
+      schema: { type: string, enum: [ongoing, completed, hiatus] }
+    Format:
+      name: format
+      in: query
+      schema: { type: string, enum: [manhwa, manga, manhua] }
+    Subformat:
+      name: subformat
+      in: query
+      description: Comma-separated list or repeated parameter.
+      schema: { type: string }
+    Genre:
+      name: genre
+      in: query
+      description: Comma-separated list or repeated parameter.
+      schema: { type: string }
+    Theme:
+      name: theme
+      in: query
+      description: Comma-separated list or repeated parameter.
+      schema: { type: string }
+    Author:
+      name: author
+      in: query
+      description: Comma-separated list or repeated parameter.
+      schema: { type: string }
+    Artist:
+      name: artist
+      in: query
+      description: Comma-separated list or repeated parameter.
+      schema: { type: string }
+    MinChapters:
+      name: min_chapters
+      in: query
+      schema: { type: integer, minimum: 1, maximum: 100000 }
+    Sort:
+      name: sort
+      in: query
+      schema:
+        type: string
+        enum: [latest, new_manga, popularity, rating, title]
+        default: latest
+    SortOrder:
+      name: sort_order
+      in: query
+      schema:
+        type: string
+        enum: [asc, desc]
+    Page:
+      name: page
+      in: query
+      schema: { type: integer, minimum: 1, maximum: 10000 }
+    Offset:
+      name: offset
+      in: query
+      schema: { type: integer, minimum: 0 }
+    Limit100:
+      name: limit
+      in: query
+      schema: { type: integer, minimum: 1, maximum: 100, default: 24 }
+    Limit30:
+      name: limit
+      in: query
+      schema: { type: integer, minimum: 1, maximum: 30, default: 10 }
+    Cursor:
+      name: cursor
+      in: query
+      schema:
+        type: string
+        pattern: "^[A-Za-z0-9_.~=-]{1,256}$"
+    SeriesID:
+      name: id
+      in: path
+      required: true
+      description: Series UUID or supported Shinigami series URL.
+      schema: { type: string }
+  responses:
+    BadRequest:
+      description: Invalid input
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    NotFound:
+      description: Resource not found
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    RateLimited:
+      description: Rate limit exceeded
+      headers:
+        Retry-After:
+          schema: { type: integer }
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    UpstreamError:
+      description: Upstream unavailable or invalid
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+  schemas:
+    Success:
+      type: object
+      required: [ok, data]
+      properties:
+        ok: { type: boolean, enum: [true] }
+        data: {}
+    Error:
+      type: object
+      required: [ok, error]
+      properties:
+        ok: { type: boolean, enum: [false] }
+        requestId: { type: string }
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code: { type: string }
+            message: { type: string }
+    Metadata:
+      type: object
+      properties:
+        ok: { type: boolean }
+        apiVersion: { type: string }
+        status: { type: string }
+        requestId: { type: string }
+        routes:
+          type: object
+          additionalProperties: { type: string }
+    TaxonomyEntry:
+      type: object
+      properties:
+        id: { type: integer, format: int64, nullable: true }
+        name: { type: string }
+        slug: { type: string }
+    ChapterLink:
+      type: object
+      properties:
+        id: { type: string }
+        number: {}
+        url: { type: string }
+        releasedAt: { type: string }
+    Series:
+      type: object
+      properties:
+        id: { type: string }
+        title: { type: string }
+        alternativeTitle: { type: string }
+        url: { type: string }
+        format: { type: string }
+        type: { type: string }
+        country: {}
+        status: { type: string }
+        releaseYear: {}
+        rating: { type: number, nullable: true }
+        weightedScore: { type: number, nullable: true }
+        ratingCount: { type: integer, nullable: true }
+        views: { type: integer, format: int64, nullable: true }
+        bookmarks: { type: integer, format: int64, nullable: true }
+        totalChapters: { type: integer, nullable: true }
+        latestChapter: { $ref: "#/components/schemas/ChapterLink" }
+        cover: { type: string, description: "Service image proxy path." }
+        coverPortrait: { type: string }
+        badge: { type: string }
+        description: { type: string }
+        genres:
+          type: array
+          items: { $ref: "#/components/schemas/TaxonomyEntry" }
+        themes:
+          type: array
+          items: { $ref: "#/components/schemas/TaxonomyEntry" }
+        subformats:
+          type: array
+          items: { $ref: "#/components/schemas/TaxonomyEntry" }
+        authors:
+          type: array
+          items: { $ref: "#/components/schemas/TaxonomyEntry" }
+        artists:
+          type: array
+          items: { $ref: "#/components/schemas/TaxonomyEntry" }
+        updatedAt: { type: string }
+        position: { type: integer, nullable: true }
+    Filters:
+      type: object
+      properties:
+        q: { type: string }
+        type: { type: string }
+        status: { type: string }
+        format: { type: string }
+        subformat: { type: array, items: { type: string } }
+        minChapters: { type: integer, nullable: true }
+        genre: { type: array, items: { type: string } }
+        theme: { type: array, items: { type: string } }
+        author: { type: array, items: { type: string } }
+        artist: { type: array, items: { type: string } }
+        sort: { type: string }
+        sortOrder: { type: string }
+        sortLabel: { type: string }
+    Pagination:
+      type: object
+      properties:
+        page: { type: integer }
+        offset: { type: integer }
+        limit: { type: integer }
+        count: { type: integer }
+        hasNext: { type: boolean }
+    CursorPagination:
+      type: object
+      properties:
+        limit: { type: integer }
+        count: { type: integer }
+        hasNext: { type: boolean }
+        nextCursor: { type: string }
+    SeriesList:
+      type: object
+      properties:
+        filters: { $ref: "#/components/schemas/Filters" }
+        pagination: { $ref: "#/components/schemas/Pagination" }
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/Series" }
+    PopularList:
+      type: object
+      properties:
+        period: { type: string }
+        pagination: { $ref: "#/components/schemas/CursorPagination" }
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/Series" }
+    Home:
+      type: object
+      properties:
+        hero: { type: array, items: { $ref: "#/components/schemas/Series" } }
+        recommendations: { type: array, items: { $ref: "#/components/schemas/Series" } }
+        popularDaily: { type: array, items: { $ref: "#/components/schemas/Series" } }
+        projects: { type: array, items: { $ref: "#/components/schemas/Series" } }
+        latestUpdates: { type: array, items: { $ref: "#/components/schemas/Series" } }
+    RecommendationList:
+      type: object
+      properties:
+        slug: { type: string }
+        name: { type: string }
+        description: { type: string }
+        itemCount: { type: integer }
+    Recommendation:
+      type: object
+      properties:
+        list: { $ref: "#/components/schemas/RecommendationList" }
+        items: { type: array, items: { $ref: "#/components/schemas/Series" } }
+    TaxonomyList:
+      type: object
+      properties:
+        type: { type: string }
+        count: { type: integer }
+        hasNext: { type: boolean }
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/TaxonomyEntry" }
+    SimilarSeries:
+      type: object
+      properties:
+        mangaId: { type: string }
+        count: { type: integer }
+        items: { type: array, items: { $ref: "#/components/schemas/Series" } }
+    Review:
+      type: object
+      properties:
+        id: { type: string }
+        mangaId: { type: string }
+        score: { type: number, nullable: true }
+        text: { type: string }
+        isSpoiler: { type: boolean }
+        author:
+          type: object
+          properties:
+            name: { type: string }
+            username: { type: string }
+            avatar: { type: string, description: "Service image proxy path." }
+        createdAt: { type: string }
+    Reviews:
+      type: object
+      properties:
+        mangaId: { type: string }
+        pagination: { $ref: "#/components/schemas/CursorPagination" }
+        items: { type: array, items: { $ref: "#/components/schemas/Review" } }
+    ChapterSummary:
+      type: object
+      properties:
+        id: { type: string }
+        mangaId: { type: string }
+        number: {}
+        title: { type: string }
+        url: { type: string }
+        thumbnail: { type: string, description: "Service image proxy path." }
+        views: { type: integer, format: int64, nullable: true }
+        releasedAt: { type: string }
+    ChapterList:
+      type: object
+      properties:
+        mangaId: { type: string }
+        sortOrder: { type: string }
+        count: { type: integer }
+        hasNext: { type: boolean }
+        nextCursor: { type: string }
+        truncated: { type: boolean }
+        items: { type: array, items: { $ref: "#/components/schemas/ChapterSummary" } }
+    ChapterImage:
+      type: object
+      properties:
+        page: { type: integer }
+        url: { type: string, description: "Service image proxy path." }
+        lowResUrl: { type: string, description: "Service image proxy path." }
+        width: { type: integer, nullable: true }
+        height: { type: integer, nullable: true }
+    Chapter:
+      type: object
+      properties:
+        id: { type: string }
+        mangaId: { type: string }
+        number: {}
+        title: { type: string }
+        url: { type: string }
+        thumbnail: { type: string, description: "Service image proxy path." }
+        views: { type: integer, format: int64, nullable: true }
+        releasedAt: { type: string }
+        pageCount: { type: integer }
+        previous: { $ref: "#/components/schemas/ChapterLink" }
+        next: { $ref: "#/components/schemas/ChapterLink" }
+        images: { type: array, items: { $ref: "#/components/schemas/ChapterImage" } }
+    FilterOptions:
+      type: object
+      properties:
+        types: { type: array, items: { type: string } }
+        statuses: { type: array, items: { type: string } }
+        formats: { type: array, items: { type: string } }
+        minChapters: { type: array, items: { type: integer } }
+        sorts:
+          type: array
+          items:
+            type: object
+            properties:
+              key: { type: string }
+              label: { type: string }
+        popularPeriods: { type: array, items: { type: string } }
+        genre: { type: array, items: { $ref: "#/components/schemas/TaxonomyEntry" } }
+        theme: { type: array, items: { $ref: "#/components/schemas/TaxonomyEntry" } }
+        format: { type: array, items: { $ref: "#/components/schemas/TaxonomyEntry" } }
+        subformat: { type: array, items: { $ref: "#/components/schemas/TaxonomyEntry" } }

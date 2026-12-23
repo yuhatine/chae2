@@ -145,7 +145,7 @@ Data efficiency is a core UX requirement, not an advanced optimization.
 
 ## 10. Motion and interaction
 
-- Use Motion for small, meaningful transitions: disclosure, selection, route continuity, and feedback.
+- Use short CSS transitions for small, meaningful changes: disclosure, selection, focus, and feedback.
 - Keep durations short and easing consistent.
 - Respect `prefers-reduced-motion` globally.
 - Never animate large amounts of comic artwork unnecessarily.
@@ -156,8 +156,8 @@ Data efficiency is a core UX requirement, not an advanced optimization.
 
 ## 11. Component rules
 
-- shadcn/ui and Tailwind define the primary component language.
-- Chakra UI may be used selectively for a component with a clear technical or accessibility advantage. It must consume the same semantic tokens and must not introduce a second visual language.
+- Vaadin Flow components styled with the shared CSS custom properties in `src/main/resources/META-INF/resources/chae/chae.css` define the primary component language.
+- Custom CSS classes must consume the same semantic tokens and must not introduce a second visual language.
 - Use one consistent icon set. Icons are supporting cues, not decoration.
 - Use icon-only buttons only for universally recognizable actions and always provide an accessible name and tooltip where appropriate.
 - Buttons must have clear hierarchy: primary, secondary, subtle/ghost, and destructive.

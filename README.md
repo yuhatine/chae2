@@ -1,205 +1,300 @@
 # Chae
 
-Chae is a calm, editorial web client for a comic REST API. It covers discovery,
-search and filters, series detail, a local library, an enhanced reader, and
-complete reading and data-use settings. It has no accounts and no server-side
-user profiles: library, progress, and preferences stay in the browser.
+Chae is a calm, editorial comic discovery, library and reading application. This repository contains the complete product as **one Spring Boot application**: the REST API and the Vaadin Flow user interface run in the same JVM and share the same application and domain services.
 
-Live site: https://chae.yuhatine.cv  
-Backend: https://github.com/yuhatine/comic-api
+Live site: https://chae.yuhatine.cv
 
-## Stack
+Previously the REST API lived in a separate Go/Echo repository (`yuhatine/comic-api`) and the UI in a Next.js application. Both were replaced by this single Java codebase; the migration inventories are kept in `docs/migration/`.
 
-- Next.js 16.5 (App Router), React 19, TypeScript strict.
-- Tailwind CSS 4 and shadcn-style Radix primitives as the component foundation.
-- Chakra UI 3 for the accessible range slider primitive only, mounted with
-  preflight disabled so it cannot conflict with the Tailwind base layer.
-- Motion is installed for restrained transitions; the current UI relies on CSS
-  transitions only where they clarify state, and respects reduced motion.
-- Zustand for preferences, library, and reader session state.
-- next-intl 4 for locale routing and messages.
-- Zod for API boundary validation.
-- idb for IndexedDB library and progress storage.
+## Stack and exact versions
 
-## Getting started
+| Component | Version |
+| --- | --- |
+| Java | 25 (OpenJDK 25 LTS) |
+| Spring Boot | 4.2.1 |
+| Vaadin Flow | 25.4.1 (`vaadin-spring-boot-starter`) |
+| Maven | 3.8.7+ |
+| OkHttp (proxy-aware outbound HTTP) | 5.5.1 (`okhttp-jvm`) |
+| ICU4J (message plural formatting) | 79.1 |
 
-```sh
-npm install
-cp .env.example .env
-npm run dev
+Vaadin 25.4.1 is built against Spring Boot 4.2.1; the versions are aligned so there is a single Spring Boot dependency management tree. Maven is used because no repository constraint favored Gradle.
+
+## Architecture
+
+Base package: `cv.yuhatine.chae`.
+
+```
+api/              REST controllers, query parsing, envelopes, filters, exception mapping
+application/    CatalogService (cached use cases), ImageProxyService
+domain/           Series, Chapter, Taxonomy, Review, Pagination, FilterOptions, Home, ...
+infrastructure/
+  upstream/       ShinigamiClient, JSON value conversion, Normalizer, query aliases, circuit breaker
+  images/         ImageRegistry (HMAC-SHA-256), ImageFetcher, ImageService
+  proxy/          ProxyLoader, ProxyEndpoint, ProxyPool (HTTP/HTTPS/SOCKS5 outbound proxies)
+  security/       ClientIpResolver (trusted proxy CIDRs), RateLimiter
+  cache/          ResponseCache (bounded TTL + request coalescing)
+ui/               Vaadin Flow views, MainLayout, ChaeAppShell, localization, storage bridge
+config/           ChaeProperties, AppConfig, LocalizationConfig
 ```
 
-The app runs at `http://localhost:3000`. The API defaults to
-`http://127.0.0.1:8080`. Start the comic API (see its README) before the web
-client.
+Key rules:
 
-### Environment
+- Vaadin views call `CatalogService` and `ImageProxyService` directly; they never call this application's REST endpoints over loopback.
+- REST endpoints remain available to external clients with the original contract under `/v1` and the image proxy at `/cdn-img/proxy/{hash}`.
+- Upstream provider payloads are never exposed; provider JSON is normalized into public DTOs.
+- The browser remains the canonical store for preferences, library and reading progress.
 
-| Variable       | Default                 | Meaning                                                                               |
-| -------------- | ----------------------- | ------------------------------------------------------------------------------------- |
-| `API_BASE_URL` | `http://127.0.0.1:8080` | Server-side comic API origin. May be a private address. Never exposed to the browser. |
+## Requirements
 
-The browser never talks to the API origin directly. JSON requests go through
-Chae's same-origin `/api/comic/v1/*` route handler, and images go through the
-same-origin `/cdn-img/proxy/{hash}` gateway. This avoids exposing an internal
-API host, bypasses browser CORS/CORP constraints, and means every outbound
-request is made by the Next.js server to the configured API.
+- JDK 25.
+- Maven 3.8.7 or newer.
+- For production builds, Vaadin's frontend tooling downloads or uses Node.js at build time only. Node is **not** required at runtime.
 
-The gateway forwards only known API paths and query parameters. It refuses
-unknown routes, invalid UUIDs, arbitrary URLs, and oversized query strings.
-
-## Localization
-
-Routes are always locale-prefixed: `/en-US`, `/id-ID`, `/ja-JP`, `/es-ES`.
-Root `/` negotiates from the browser's `Accept-Language` and redirects; English
-is the fallback. next-intl stores the last explicit locale in the `NEXT_LOCALE`
-cookie, which takes precedence on later visits. `<html lang>` and dates/numbers
-follow the active locale. All four dictionaries are complete and tested for key
-parity, hidden English strings, em dashes, and emoji.
-
-## API contract
-
-The typed client mirrors the implemented comic API (see `docs/api-contract.md`
-for the full map): home, catalog/search, latest, new, popular, recommendation
-collections, taxonomies, filters, series detail, similar series, reviews,
-chapters, chapter detail, and the image proxy. Responses are validated with Zod
-before rendering. API error envelopes are normalized into offline, rate-limited,
-not-found, invalid, upstream, overloaded, and server categories. No upstream
-message, CDN host, or internal URL reaches the UI.
-
-Server-side fetches use the API's own cache windows and Next's data cache; the
-same-origin client proxy uses short revalidation windows per endpoint. The app
-never polls. The library refresh is the only background request cycle.
-
-## Library
-
-Saved comics live in IndexedDB (schema v1) with a bounded metadata record:
-title, cover proxy path, format, status, latest chapter, total chapters, timestamps,
-and last refresh error. Corrupt records are skipped on read instead of breaking
-the library. Exports use a versioned JSON file (`version: 1`, `product: "chae"`)
-and imports are validated before replacing local records; invalid files are
-rejected without touching saved data.
-
-On a new app session, Chae runs one background refresh cycle for saved comics:
-bounded concurrency (2), at most 24 series per cycle, a configurable cooldown
-(default 60 minutes), per-item failure isolation, and a stop on API rate limits.
-Failures never delete saved records. Manual refresh bypasses the cooldown but
-remains bounded. A new-chapter badge appears when the latest chapter ID changes
-and is cleared when the user opens the series or the matching chapter.
-
-## Reader
-
-- Vertical continuous reading (default) and paged reading with LTR/RTL.
-- Fit width or fit height in paged mode.
-- Reading progress per chapter in IndexedDB, with a resume banner that prefers
-  the saved page without overwriting it until the user chooses.
-- Bounded image loading: only activated pages receive a `src`, at most three
-  concurrent loads in normal mode, one in Data Saver mode.
-- First visible page is prioritized with `fetchpriority="high"`.
-- Prefetch is bounded to 0-3 pages and disabled by Data Saver.
-- Data Saver also uses the API-provided low-resolution page variant when the
-  API supplies a distinct one.
-- Page failures show a retry action; progress is preserved.
-- Auto-scroll uses requestAnimationFrame, stops at the chapter end, pauses on
-  manual scrolling or tab hiding, never starts on its own, and cleans up on
-  unmount. Speed is persisted.
-- Pinch zoom is off by default. When enabled it works with two pointers inside
-  the reader surface only, with keyboard alternatives (`+`, `-`, `0`). With it
-  disabled, no touch handlers are attached.
-- Keyboard navigation works in paged mode (arrows, Page Up/Down, Home/End) and
-  shortcuts are documented in a dialog.
-
-## Data and privacy
-
-Settings, library, and reading progress are local to the browser. There is no
-account, sync, analytics, or third-party script. Data Saver, prefetch limits, and
-bounded image loading keep network usage predictable. The clear-data action asks
-for confirmation and removes preferences, library, progress, and refresh
-metadata. Language selection remains in the locale cookie unless the cookie is
-cleared separately.
-
-## Visual styles
-
-Chae ships two complete black-and-white visual styles. New installations start
-with **Monochrome**: quiet white and black surfaces, fine rules, restrained
-editorial headings, and underlined active navigation. **Neobrutalism** is the
-louder variant: square geometry, heavy outlines, weight-800 display type,
-inverted active states, and a hard offset shadow limited to dialogs and the
-featured cover. The previous warm Classic style has been removed.
-
-Switch styles in Settings > Appearance > Visual style. The choice applies
-immediately without a reload, persists in `chae-preferences` (schema version 3),
-propagates to other open tabs, and is applied by an inline head script before
-paint so there is no flash of the wrong style. Older saved preferences migrate
-automatically (`brutal` to Neobrutalism, `classic` to Monochrome) without
-touching theme, reader, or data settings. Theme (system/light/dark), reading
-surface, contrast, and text scale remain independent and work in both styles.
-Both styles are fully translated and cover every route, dialog, menu, reader
-control, skeleton, and state. `DESIGN.md` documents the token tables and
-component rules.
-
-## Design direction
-
-Reading this as: an editorial comic discovery and reading client for long-session
-readers. Dials: ENERGY 2, RHYTHM 2, MOTION 1. Monochrome uses one typographic
-voice, fine rules, and understated active states. Neobrutalism amplifies the same
-structure with heavier rules, bolder type, and hard offset shadows.
-
-- Both styles are strictly monochrome; they differ in weight, rules, geometry,
-  and state treatment, not in hue.
-- Typography: system UI sans with Japanese fallbacks. Both styles avoid webfont
-  downloads; Neobrutalism uses heavier display weight, Monochrome a quieter one.
-- Covers are the focus: consistent 2:3 frames, explicit dimensions, and a
-  typographic fallback when a cover is missing.
-- Dividers, whitespace, and a few surface changes replace stacked cards and
-  shadows. The wordmark period is the identity motif.
-- Motion is limited to short hover/focus and dialog transitions and is disabled
-  under reduced motion.
-
-## Scripts
+## Build, test and run
 
 ```sh
-npm run dev          # development server
-npm run build        # production build
-npm run start        # production server
-npm run lint         # ESLint
-npm run typecheck    # strict TypeScript
-npm run test         # Vitest unit/component tests
-npm run format       # Prettier write
-npm run format:check # Prettier check
-npm run check        # format, lint, typecheck, tests, build
-npm run test:e2e     # Playwright browser tests (API and app must be running)
-npm run build:visual # build the isolated dist used by visual regression tests
+# Compile and run all tests
+mvn -B verify
+
+# Development mode (Vaadin dev server, hot reload)
+SPRING_PROFILES_ACTIVE=default IMAGE_HMAC_KEY=$(openssl rand -hex 32) mvn spring-boot:run
+
+# Production package (includes the compiled Vaadin frontend bundle)
+mvn -B -Pproduction -DskipTests package
+
+# Run the single deployable artifact
+IMAGE_HMAC_KEY=$(openssl rand -hex 32) PORT=8080 java -jar target/chae.jar
 ```
 
-Playwright tests cover locale negotiation and persistence, discovery, search and
-filters, pagination, series detail, saving, the library refresh cycle and
-cooldown, import/export validation, offline behavior, reader progress and resume,
-paged keyboard navigation, auto-scroll, opt-in pinch zoom, Data Saver request
-counts, responsive layouts at five widths in both visual styles, contrast for
-both styles in light and dark, focus visibility, style switching (including across
-tabs while a reader is open), and image requests staying on Chae's image gateway.
+The application listens on port `8080` by default. `LISTEN_ADDR` (`:8080` or `host:port`) remains supported; `PORT` overrides the port and `LISTEN_ADDR_IP` overrides the bind address.
 
-Visual regression snapshots use deterministic API fixtures served by
-`scripts/fixture-server.mjs` and an isolated `next start` instance built with
-`npm run build:visual` (dist `.next-visual`), so screenshots never depend on live
-upstream data. Baselines live in `e2e/visual.spec.ts-snapshots/`.
+### Health checks
+
+- `GET /healthz` - liveness: `{"ok":true,"status":"live"}`.
+- `GET /readyz` - readiness: `200 {"ok":true,"status":"ready"}` or `503 {"ok":false,"status":"not_ready","reason":"..."}` when no outbound proxy is healthy or the upstream circuit is open.
+- Spring Boot Actuator health is also available at `/actuator/health`.
+
+## Configuration
+
+Every variable has a safe default. Copy `.env.example` and export the values, or pass Spring properties (`--chae.upstream.api-base=...`). See `ChaeProperties` for the complete typed mapping.
+
+### Listener and limits
+
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `LISTEN_ADDR` / `PORT` / `LISTEN_ADDR_IP` | `:8080` / `8080` / `0.0.0.0` | HTTP listen address |
+| `MAX_REQUEST_BODY_BYTES` | `4096` | Request body limit |
+| `MAX_QUERY_LENGTH` | `2048` | Request URI limit |
+| `INBOUND_CONCURRENCY` | `256` | Concurrent REST API requests |
+| `UPSTREAM_CONCURRENCY` | `32` | Concurrent upstream API calls |
+| `IMAGE_CONCURRENCY` | `24` | Concurrent image streams |
+
+### Outbound proxy pool
+
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `PROXY_FILE` | `proxies.txt` | Proxy list path (project root by default) |
+| `PROXY_DIRECT` | `true` | Allow direct egress only when no proxy is configured. When at least one proxy is configured, direct egress is never used. Set to `false` to require proxies. |
+| `PROXY_COOLDOWN` | `30s` | Base cooldown after a proxy failure (extends up to 8x) |
+| `PROXY_MAX_IDLE_CONNECTIONS` | `16` | Idle connections per proxy client |
+
+Supported line formats in `proxies.txt`:
+- `http://user:pass@host:port`, `https://...`, `socks5://...` (and `socks5h://`)
+- `host:port:user:pass` (HTTP proxy)
+- `host:port` (HTTP proxy without credentials)
+
+Blank lines and lines starting with `#` or `;` are ignored. Invalid lines are skipped and reported with redacted diagnostics (never credentials). `proxies.txt` is gitignored; only `proxies.txt.example` is committed.
+
+### Upstream API and CDN
+
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `SHINIGAMI_SITE_URL` | `https://s1.shinigami.mx` | Site URL for public links and upstream Referer/Origin |
+| `SHINIGAMI_API_BASE` | `https://api.shinigami.io/v1` | Upstream API base (HTTPS; loopback HTTP only for tests) |
+| `SHINIGAMI_CDN_BASE` | `https://cdn.shinigami.gg` | Documented CDN base |
+| `API_ALLOWED_HOSTS` | `api.shinigami.io` | Exact upstream API host allowlist |
+| `CDN_ALLOWED_HOSTS` | `cdn.shinigami.gg` | Exact CDN host allowlist for image references |
+| `UPSTREAM_TIMEOUT` | `15s` | Upstream API timeout |
+| `IMAGE_TIMEOUT` | `30s` | Image fetch timeout |
+| `MAX_UPSTREAM_BODY_BYTES` | `4194304` | Maximum upstream JSON body |
+| `MAX_IMAGE_BYTES` | `26214400` | Maximum image size |
+| `MAX_IMAGE_STREAMS` | `24` | Configured image stream ceiling |
+| `UPSTREAM_ATTEMPTS` | `3` | Bounded retry attempts for safe GETs |
+| `UPSTREAM_BACKOFF` | `150ms` | Base retry backoff |
+| `CIRCUIT_FAILURE_THRESHOLD` | `5` | Failures before the upstream circuit opens |
+| `CIRCUIT_COOLDOWN` | `20s` | Open-circuit cooldown |
+
+### Image references
+
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `IMAGE_HMAC_KEY` | empty | 64 hex characters or 32+ raw bytes. When unset an ephemeral key is generated and references break on restart (a warning is logged). |
+| `IMAGE_HMAC_PREVIOUS_KEYS` | empty | Comma-separated previous keys accepted during key rotation |
+| `IMAGE_REGISTRY_SIZE` | `200000` | Maximum hash-to-resource entries |
+| `IMAGE_REGISTRY_TTL` | `168h` | Registry entry lifetime |
+
+### Rate limiting and trusted proxies
+
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `RATE_LIMIT_REQUESTS` | `60` | Requests per minute per client IP for JSON API surfaces |
+| `IMAGE_RATE_LIMIT_REQUESTS` | `1200` | Requests per minute per client IP for image proxy bytes |
+| `RATE_LIMIT_WINDOW` | `1m` | Window length |
+| `RATE_LIMIT_MAX_IPS` | `100000` | Maximum tracked client addresses |
+| `RATE_LIMIT_CLEANUP_INTERVAL` | `30s` | Expired-state cleanup interval |
+| `TRUSTED_PROXY_CIDRS` | empty | Comma-separated CIDRs (or single IPs) of trusted reverse proxies |
+
+`X-Forwarded-For`, `Forwarded`, `X-Real-IP`, `CF-Connecting-IP` and `True-Client-IP` are **ignored** unless the direct TCP peer is inside `TRUSTED_PROXY_CIDRS`. When trusted, precedence is `CF-Connecting-IP`, `True-Client-IP`, `X-Real-IP`, `Forwarded`, `X-Forwarded-For`; chain headers are walked from the nearest hop to the first untrusted address.
+
+### Cache, CORS and logging
+
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `CACHE_MAX_ENTRIES` / `CACHE_MAX_BYTES` | `5000` / `67108864` | Bounded response cache |
+| `CACHE_TTL_HOME` | `60s` | Home aggregation |
+| `CACHE_TTL_LIST` | `45s` | Catalog/search |
+| `CACHE_TTL_POPULAR` | `120s` | Popular |
+| `CACHE_TTL_TAXONOMY` | `300s` | Taxonomies, filters, recommendation lists |
+| `CACHE_TTL_DETAIL` | `120s` | Series detail, similar, recommendation detail |
+| `CACHE_TTL_REVIEWS` | `90s` | Reviews |
+| `CACHE_TTL_CHAPTERS` | `60s` | Chapter list |
+| `CACHE_TTL_CHAPTER` | `90s` | Chapter detail |
+| `CACHE_TTL_IMAGE_METADATA` | `120s` | Reserved image metadata TTL |
+| `CORS_ALLOWED_ORIGINS` | empty | Comma-separated exact origins; empty emits no CORS headers |
+| `LOG_LEVEL` | `info` | `debug`, `info`, `warn`, `error` |
+
+## REST API
+
+All JSON endpoints are under `/v1`. Success responses are `{"ok":true,"data":...}`; errors are `{"ok":false,"requestId":"...","error":{"code":"...","message":"..."}}`. The full contract is in [docs/openapi.yaml](docs/openapi.yaml).
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| GET | `/` | Service metadata (JSON clients; browsers get the UI) |
+| GET | `/healthz` | Liveness |
+| GET | `/readyz` | Readiness |
+| GET | `/v1/home?limit=10` | Aggregated home page |
+| GET | `/v1/series` | Catalog and search |
+| GET | `/v1/series/latest` | Latest updates |
+| GET | `/v1/series/new` | New series |
+| GET | `/v1/series/popular?period=daily` | Popular by period |
+| GET | `/v1/series/recommendations/lists` | Curated collections |
+| GET | `/v1/series/recommendations/{slug}` | One collection |
+| GET | `/v1/taxonomies/{type}` | Taxonomy listing |
+| GET | `/v1/filters` | Filter discovery |
+| GET | `/v1/series/{id}` | Series detail (UUID or supported site URL) |
+| GET | `/v1/series/{id}/similar` | Similar series |
+| GET | `/v1/series/{id}/reviews` | Public reviews |
+| GET | `/v1/series/{id}/chapters` | Chapter listing (`all=true` retrieves up to 50 pages) |
+| GET | `/v1/chapters/{id}` | Chapter detail with proxy image references |
+| GET | `/cdn-img/proxy/{hash}` | Streams a validated CDN image |
+
+Root negotiation: `GET /` returns the metadata JSON for clients that do not prefer HTML (`Accept: application/json`, `*/*` or no `Accept`), while browsers (`Accept: text/html`) receive the Vaadin application. This is the only compatibility adapter created by merging the API and UI into one origin.
+
+### Image privacy and security
+
+- Upstream CDN hosts, raw CDN URLs, paths and filenames never appear in public JSON, logs, errors or redirects.
+- Image URLs are HMAC-SHA-256 hashes over the canonical host and path, stored in a bounded registry with TTL and key rotation.
+- Redirects are never followed. Content type must be a raster image (`image/jpeg`, `image/png`, `image/webp`, `image/avif`, `image/gif`); SVG and non-images are rejected. Bodies are streamed with a hard size limit and no full buffering.
+- Outbound API and image traffic both use the proxy pool when proxies are configured.
+
+## Vaadin user interface
+
+| Route | Feature |
+| --- | --- |
+| `/` | Discover: hero, recommended reading, most read today, projects, latest updates |
+| `/search` | Search + filters (type, status, format, subformat, genre, theme, author, artist, minimum chapters, sort, order), pagination, mobile filter dialog |
+| `/popular` | Popular tabs (today/week/all time) with cursor load-more |
+| `/recommendations` | Recommendation collections |
+| `/recommendations/{slug}` | One collection |
+| `/series/{id}` | Metadata, tags, stats, start/continue reading, save to library, chapters (sort + load more), reviews (spoilers collapsed), similar series |
+| `/library` | Saved comics, new-chapter badge, continue/open actions, refresh, export/import, clear |
+| `/reader/{seriesId}/{chapterId}` | Reader (see below) |
+| `/settings` | All preferences (see below) |
+
+### Reader
+
+- Vertical scroll and paged layouts, LTR/RTL paged direction, width/height page fit.
+- Lazy image loading with reserved aspect ratio, per-page error + retry, first-page priority.
+- Resume banner ("Continue at page N" / "Start from the beginning") from saved per-chapter progress.
+- Auto-scroll: start/pause/resume/stop, speed 20-240 px/s, pauses on manual scroll, touch, navigation keys, or hidden tab, stops at chapter end.
+- Opt-in pinch zoom (off by default): 100%-300%, zoom in/out/reset, keyboard `+` / `-` / `0`.
+- Keyboard navigation in paged mode: `PageDown`/`Space`/arrow keys, `PageUp`, `Home`, `End`.
+- Data Saver: uses low-resolution pages when available, disables prefetch, shows a notice.
+- Prefetch 0-3 pages ahead in paged mode (ignored while Data Saver is on).
+- Previous/next chapter navigation and progress label.
+- Marks the latest chapter as seen in the library and saves progress as the visible page changes.
+
+### Settings
+
+- Appearance: visual style (Monochrome default / Neobrutalism), theme (system/light/dark), reading surface (paper/ink), text size (100% / 112.5% / 125%).
+- Language: `en-US`, `id-ID`, `ja-JP`, `es-ES`.
+- Reader: layout, paged direction, page fit, auto-scroll speed, pinch zoom, keyboard shortcuts help.
+- Images and data: Data Saver, page prefetch.
+- Library: background refresh toggle, refresh interval (15/30/60/180 minutes), refresh now, open library.
+- Accessibility: reduced motion (system/always), contrast (normal/strong), focus guidance.
+- Privacy and storage: estimated storage usage, local-only statement, clear all local data (with confirmation), clear reader page cache.
+
+### Localization
+
+English (`en-US`, default), Indonesian (`id-ID`), Japanese (`ja-JP`) and Spanish (`es-ES`) are preserved from the original JSON message bundles (`src/main/resources/messages/*.json`) and formatted with ICU4J, including plural rules. Locale selection uses the `NEXT_LOCALE` cookie, then `Accept-Language`, then `en-US`. Legacy locale-prefixed deep links such as `/en-US/series/{id}` redirect to the canonical route and apply the locale.
+
+### Visual styles
+
+- **Monochrome** (default): white/black/neutral editorial surfaces, fine rules, underlined active navigation, soft elevation, 2/3/5px radii.
+- **Neobrutalism**: `#f4f4f0`/`#0b0b0b` high contrast, square geometry, 2px+ outlines, weight-800 headings, inverted active navigation, hard offset shadows. Both have complete light and dark variants and no color accents.
+
+The selected style is applied to `<html data-style="...">` by a pre-paint inline script and by the Java UI state, and persists across routes, reloads and locales. The legacy `brutal` and `classic` values migrate to `neobrutalism` and `monochrome` respectively.
+
+## Data, migration, backup and restore
+
+Chae has no accounts and no server-side database. The browser is the canonical store, using the same storage as the previous client:
+
+- `localStorage["chae-preferences"]` - preferences, schema version 3 (`{state:{...}, version:3}`).
+- IndexedDB `chae-library` / store `series` - saved comics (schema v1, key `id`).
+- IndexedDB `chae-progress` / store `progress` - reading progress per chapter (key `chapterId`).
+- `localStorage["chae-library-last-refresh"]` - last automatic refresh timestamp.
+
+On every page load a small typed bridge (`src/main/frontend/chae-bridge.js`) reads these stores, the server normalizes the payload idempotently (invalid records are skipped, never silently resetting valid fields), and all changes are written back to the same stores. Existing Chae users therefore keep saved comics, reading progress, preferences, locale, visual style and reader settings with no manual step.
+
+- **Export:** Library > Export library downloads `chae-library-YYYY-MM-DD.json` in `{version:1, product:"chae", exportedAt, items}` format.
+- **Import:** Library > Import library validates the version and every record before replacing the library.
+- **Backup:** keep the exported JSON (and, if desired, the `localStorage["chae-preferences"]` value).
+- **Restore:** import the JSON in Library; preferences are restored by restoring the storage key in the browser.
+- **Clear:** Settings > Clear all local data removes settings, library and progress after confirmation.
+
+## Deployment
+
+One Spring Boot JAR can be deployed behind Nginx or Cloudflare Tunnel:
+
+1. Set `IMAGE_HMAC_KEY` to 64 hex characters (persist it; changing it invalidates previously shared image URLs).
+2. Mount `proxies.txt` outside Git at `PROXY_FILE` if outbound proxies are needed; set `PROXY_DIRECT=false` when proxies are mandatory.
+3. Configure `TRUSTED_PROXY_CIDRS` for the immediate reverse proxy/Cloudflare Tunnel networks so the rate limiter sees real client IPs.
+4. Terminate TLS at the reverse proxy and forward to the application port.
+5. Health checks: `/healthz` and `/readyz`.
+6. Optional environment variables: see the tables above; `.env.example` is a complete template.
+7. The application supports graceful shutdown (`server.shutdown=graceful`). No session affinity is required beyond a single instance; Vaadin sessions are in-memory and expire with normal servlet session timeouts.
+
+CI: `.github/workflows/ci.yml` runs `mvn -B -ntp verify`, builds the production artifact with `-Pproduction`, uploads `target/chae.jar`, and scans tracked files for accidental secrets.
+
+## Testing
+
+```sh
+mvn -B verify
+mvn -B -Pproduction -DskipTests package
+```
+
+- Unit tests cover query aliases/defaults, identifier extraction, normalization, proxy file parsing, trusted-proxy client IP resolution, rate limiting, cache coalescing, circuit breaker, HMAC image registry/canonicalization, image fetching security, preferences/library/export normalization, and message-bundle parity.
+- Integration tests (`ApiContractTest`) boot the full Spring context and exercise every REST route, error envelopes, invalid queries, image error mapping, security headers and CORS against a fixture upstream.
+- Browser verification against the production JAR is recorded in `docs/verification.md`.
 
 ## Known limitations
 
-- The API has no accounts, cross-device sync, comments, or reading-progress
-  endpoint; all personal data is local.
-- The API returns no responsive cover variants. Covers use one size.
-- Multi-tab library updates are not synchronized through BroadcastChannel; the
-  refresh cooldown is shared through localStorage, but two tabs can each run one
-  cycle when opened at the same moment.
-- Browser HTTP caching is managed by the browser; the settings page explains
-  local usage but does not attempt to purge browser caches.
-- Auto-scroll is available in vertical layout only.
-- The API may return identical high and low resolution page URLs; Data Saver
-  then saves prefetch and concurrency, not image bytes.
-- Visual regression baselines are captured on the same Linux Chromium build used
-  here; other platforms may need regenerated snapshots.
+- The upstream Shinigami API is a third-party service; responses depend on its availability and are cached with bounded TTLs.
+- The image registry is in-memory: hashes issued before a restart remain resolvable only for entries re-registered by a fresh catalog/chapter response, unless the same `IMAGE_HMAC_KEY` is reused with the cached responses. Persist and reuse `IMAGE_HMAC_KEY`; the registry is repopulated as comics are fetched.
+- Browser storage is per browser/device; there is no account synchronization (matching the original product).
+- `GET /` returns the API metadata JSON or the UI depending on the `Accept` header, because both previously lived on separate origins.
+- Vaadin client-side runtime behavior (auto-scroll, pinch zoom, image visibility, error retry, storage bridge) is implemented in small typed JS modules; business logic and persistence stay in Java.
+- Unknown Vaadin UI routes render the localized not-found view inside the SPA; the HTTP status is set to 404 on the initial document request.
 
 ## License
 

@@ -1,27 +1,25 @@
-# Dependencies
+# Maven build output
+target/
+
+# Vaadin / Vite generated frontend files and build-time Node dependencies
 node_modules/
-.pnp/
-.pnp.js
+src/main/frontend/generated/
+src/main/frontend/generated-flow-imports.*
+package.json
+package-lock.json
+tsconfig.json
+tsconfig.*.bak
+types.d.ts
+vite.config.ts
+vite.generated.ts
 
-# Next.js build output
-.next/
-.next-visual/
-out/
-build/
-next-env.d.ts
-
-# Local environment and secrets
+# Local environment, secrets and proxy credentials
 .env
 .env.*
 !.env.example
+proxies.txt
 
-# Testing and tooling
-coverage/
-playwright-report/
-test-results/
-playwright/.cache/
-
-# Editor and OS files
+# IDE and OS files
 .idea/
 .vscode/
 *.swp
@@ -29,7 +27,3 @@ playwright/.cache/
 
 # Logs
 *.log
-
-# Local visual review artifacts
-artifacts/
-tsconfig.tsbuildinfo

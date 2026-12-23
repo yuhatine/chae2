@@ -1,67 +1,120 @@
-# Verification log
+# Verification Record
 
-Commands run in this repository, with observed results. Screenshots and dist
-folders are gitignored; everything below is reproducible from the checked-in
-source, fixtures, and tests.
+All commands below were executed in this environment on 2026-12-23 (UTC). Results are copied from the actual command output.
 
-## Stage 1 baseline
+## Environment
 
-- `npm run typecheck`, `npm run lint`, `npm run test` (61 tests at the time),
-  `npm run build`, and `npm run check` passed.
-- Playwright covered locale negotiation, discovery/search/pagination, series
-  detail, library refresh cooldown and import/export, reader progress/resume,
-  keyboard navigation, auto-scroll, opt-in pinch zoom, Data Saver request counts,
-  responsive widths, contrast, focus, reduced motion, and theme persistence.
-- Live API integration was exercised against the local comic API; images were
-  verified through the app's same-origin image gateway.
+| Tool | Version |
+| --- | --- |
+| Java | OpenJDK 25.0.5.1 (LTS) |
+| Maven | Apache Maven 3.8.7 |
+| Spring Boot | 4.2.1 |
+| Vaadin Flow | 25.4.1 |
+| OkHttp | 5.5.1 (`okhttp-jvm`) |
+| ICU4J | 79.1 |
+| Go (baseline only, not a target dependency) | go1.27.5 |
+| Node (browser verification tooling only) | v26.15.1 |
+| Playwright | @playwright/test 1.66.1 (Chromium 1260) |
 
-## Stage 2 verification
+## 1. Legacy baselines
 
-- `npm run format:check`: passed.
-- `npm run lint`: passed (0 errors, 0 warnings).
-- `npm run typecheck`: passed (strict TypeScript).
-- `npm run test`: 73 unit/component tests passed across 15 files.
-- `npm run build`: passed.
-- `npm run build:visual`: passed; isolated `.next-visual` build used by the
-  fixture-backed visual regression server.
-- Full Playwright suite: **61 passed, 0 failed**.
-  - Both visual styles at 360x800, 430x930, 768x1024, 1366x768 and 1600x1000 on
-    home, search, series, reader, library, and settings with no horizontal
-    overflow.
-  - Locale negotiation and persistence; Japanese, Indonesian, and Spanish render
-    without overflow.
-  - Monochrome is the default for new installations; visual style switches live
-    without reload, persists across reloads, applies before paint, and
-    propagates to an open reader tab through the storage listener. Neobrutalism
-    renders as a distinct complete style; the legacy `brutal` and `classic`
-    values migrate to the two final styles.
-  - Dialogs, mobile navigation, not-found pages, skeletons, and state panels use
-    the selected style.
-  - Contrast verified for both styles in light and dark for body, muted, accent,
-    and primary control pairs.
-  - Data Saver: in paged reading, speculative image requests drop from two pages
-    to one, and the preference persists.
-  - Visual regression: 18 deterministic snapshots (both styles; home, settings,
-    series, reader, reader controls, library, dark home) using Playwright
-    `toHaveScreenshot` and a fixture API server so live upstream changes cannot
-    break baselines.
-- Visual review screenshots: `artifacts/stage2-before/`,
-  `artifacts/stage2-after-monochrome/`, `artifacts/stage2-after-neobrutalism/`.
+```sh
+cd /root/comic-api && go build ./... && go test ./...
+```
+Result: PASS (cache, config, httpserver, images, proxy, security, service, upstream/shinigami all `ok`).
 
-## Network and privacy checks
+Legacy Chae Next.js checks were already recorded in the repository history: `npm run check` (Prettier, ESLint, tsc, 73 Vitest tests, production build) and `npx playwright test` (61 tests) both passed on commit `3548aac`.
 
-- Browser traffic stays on the app origin: `/api/comic/v1/*` for JSON and
-  `/cdn-img/proxy/{hash}` for images. The app server forwards to `API_BASE_URL`.
-- The JSON proxy only accepts documented routes and whitelisted query parameters.
-- The image gateway only accepts 43-character URL-safe hashes and forwards safe
-  cache headers. No CDN hostname appears in UI strings, errors, or image URLs.
+## 2. Java build and tests
 
-## Known limitations
+```sh
+cd /root/chae && mvn -B verify
+```
+Result: `BUILD SUCCESS`, `Tests run: 68, Failures: 0, Errors: 0, Skipped: 0` across 14 test classes:
 
-- Visual regression baselines are captured on the Linux Chromium build in this
-  environment; other platforms may need regenerated snapshots.
-- The fixture API and isolated `.next-visual` dist are test-only.
-- Library refresh state is shared through localStorage but settings propagation
-  is live while library records are not synchronised live between tabs.
-- The API may return identical high- and low-resolution page URLs; Data Saver
-  then saves prefetch and concurrency, not image bytes.
+- `UpstreamParamsTest` (7): slug tokens, aliases, defaults, cache keys, invalid values, identifier extraction, clamping.
+- `ShinigamiClientTest` (11): upstream paths/queries, cover rewriting, popular cursor/positions, recommendations, taxonomies/filters, detail/similar/reviews/home, retcode error redaction, 404 mapping, chapter `all` loop bound, chapter image proxy rewriting.
+- `CircuitBreakerTest` (1).
+- `ProxyLoaderTest` (4): URL with credentials, SOCKS5, `host:port:user:pass`, comments, redacted diagnostics, strict/lenient, missing file.
+- `ClientIpResolverTest` (7): untrusted peers, header precedence, trusted chains, Forwarded, malformed chains, IPv6, invalid CIDR.
+- `RateLimiterTest` (3).
+- `ImageRegistryTest` (5): canonicalization, rejection of untrusted/malformed URLs, HMAC register/resolve/expiry, bounded size, chapter image URL building.
+- `ImageFetcherTest` (3): HTTPS image streaming, conditional headers, content-type rejection (HTML/SVG), oversize rejection, no redirect following, status mapping.
+- `ResponseCacheTest` (3): coalescing, failure propagation, eviction.
+- `RateLimitFilterTest` (3): quota, trusted proxy resolution, invalid client address, UI traffic excluded.
+- `ApiContractTest` (7): full Spring context with fixture upstream; root metadata, health, all 14 catalog/series/chapter routes, request-id correlation, invalid queries/identifiers, 404/405 envelopes, image proxy error codes, security headers and CORS.
+- `PreferencesTest` (6): defaults, legacy `brutal`/`classic` migration, normalization/clamping, corrupt input, versioned storage round-trip, data saver prefetch.
+- `LibraryRecordTest` (4): record validation, corrupt records, new-chapter detection, export/import round-trip and version validation.
+- `LocalesAndMessagesTest` (4): four locales, cookie/Accept-Language negotiation, legacy locale prefix stripping, identical message keys across all four bundles and ICU plural formatting.
+
+## 3. Production build and startup
+
+```sh
+cd /root/chae && mvn -B -Pproduction -DskipTests package
+```
+Result: `BUILD SUCCESS`; `target/chae.jar` (102 MB) contains `META-INF/VAADIN/webapp` with the compiled Vaadin production bundle.
+
+```sh
+IMAGE_HMAC_KEY=$(printf 'ab%.0s' {1..32}) PORT=8082 java -jar target/chae.jar
+```
+Startup log: `Tomcat started on port 8082 (http) with context path '/'` and `Started ChaeApplication in 2.974 seconds` (earlier runs measured 2.837 and 3.113 seconds).
+
+| Probe | Result |
+| --- | --- |
+| `GET /healthz` | `200 {"ok":true,"status":"live"}` |
+| `GET /readyz` | `200 {"ok":true,"status":"ready"}` |
+| `GET /` with `Accept: application/json` | `200` metadata JSON |
+| `GET /` with `Accept: text/html` | `200 text/html;charset=utf-8` Vaadin production app |
+| `GET /` with `Cookie: NEXT_LOCALE=ja-JP` | `<html lang="ja-JP">` |
+| `GET /chae/chae.css` | `200 text/css` |
+| `GET /v1/home?limit=2` | `200` with real upstream data |
+| `GET /no-such-route` (Accept: text/html) | `404` (Vaadin not-found view) |
+| `GET /v1/does-not-exist` | `404 {"ok":false,...,"error":{"code":"not_found",...}}` |
+| `POST /v1/home` | `405 {"ok":false,...,"error":{"code":"method_not_allowed",...}}` |
+| `OPTIONS /v1/home` with allowed origin | `204` |
+| `GET /cdn-img/proxy/{hash}` (real chapter image) | `200 image/jpeg`, 290,352 bytes; headers `Cache-Control: public, max-age=86400`, `X-Content-Type-Options: nosniff` |
+| `GET /cdn-img/proxy/short` | `400 invalid_image_reference` |
+| `GET /cdn-img/proxy/AAAA...` (43 chars, unknown) | `404 not_found` |
+| `GET /ja-JP/series/abc?x=1` | `302` to `/series/abc?x=1` |
+
+## 4. Performance observations (production JAR, live upstream)
+
+| Measurement | Result |
+| --- | --- |
+| Process RSS after test activity | 437,736 KiB (~428 MiB) |
+| Startup | ~2.8-3.1 s |
+| `/healthz` | 1-3 ms |
+| `/v1/home?limit=5` first (upstream) | 580 ms |
+| `/v1/home?limit=5` cached | 3-4 ms |
+| `/v1/series?limit=5` | 17 ms first, 2 ms cached |
+| `/v1/filters` cached | ~2 ms |
+| `/v1/series/{id}` cached | 2-3 ms |
+| `/` HTML document | ~3 ms |
+
+## 5. Browser verification (production JAR)
+
+A Playwright suite against `http://127.0.0.1:8082` (production mode) verified 80 checks covering:
+
+- default Monochrome style, Neobrutalism tokens (0px radius, dark background), dark theme, Monochrome active-nav underline;
+- all four locales (titles and `<html lang>` for en-US, id-ID, ja-JP, es-ES);
+- mobile 360x800: no horizontal overflow, mobile menu visible, desktop nav hidden, mobile menu nav links and Data Saver persistence;
+- vertical reader: pages rendered, proxy image paths, first image loaded, progress label, zoom (pinch enabled and zoom API), no page errors;
+- paged reader: single page, prefetch count, keyboard next/previous;
+- progress: scroll to page 3 stores IndexedDB progress, label updates, reload shows resume banner, "Continue at page 3" restores position and dismisses the banner;
+- auto-scroll: Start moves the page, manual wheel pauses it and shows the localized notice;
+- Data Saver: notice shown and prefetch disabled;
+- search: text query + "Show results" navigates to `/search?q=sword` and renders results;
+- series: 30-chapter page, "Oldest first" reorders to Chapter 1, "Load more chapters" appends to 60;
+- library: legacy IndexedDB record hydrated, refresh updates metadata from the API, detects a new chapter badge, status "Library is up to date"; export produces `{version:1, product:"chae", items:[...]}`; import validates and replaces the library with the success notice; clear library empties it;
+- settings: live visual-style switch persists, theme toggle, Data Saver checkbox persistence, locale switch to Japanese reloads in `ja-JP`;
+- reader image error overlay + retry;
+- offline banner shown/hidden on offline/online events;
+- no horizontal overflow at 360x800, 430x930, 768x1024, 1366x768 and 1600x1000 across home, search, popular, series, library, settings and reader.
+
+Final result: **80/80 passed** (exit code 0).
+
+## 6. Known environment limitations
+
+- `WebFetch` refused arbitrary hosts in this environment; framework compatibility was verified from the published Maven Central POMs and by compiling/running the application instead of fetching documentation pages.
+- The live upstream (`api.shinigami.io` / `cdn.shinigami.gg`) was used for end-to-end smoke checks; deterministic contract tests use local fixture servers.
+- Repository visibility is managed on GitHub, not by the application.

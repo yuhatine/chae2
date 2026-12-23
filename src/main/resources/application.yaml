@@ -1,0 +1,102 @@
+spring:
+  application:
+    name: chae
+  jackson:
+    default-property-inclusion: non_null
+  mvc:
+    throw-exception-if-no-handler-found: false
+  web:
+    resources:
+      add-mappings: false
+
+server:
+  port: ${PORT:8080}
+  address: ${LISTEN_ADDR_IP:0.0.0.0}
+  shutdown: graceful
+  compression:
+    enabled: true
+  tomcat:
+    max-http-form-post-size: 4096
+    max-swallow-size: 4096
+    threads:
+      max: 256
+      min-spare: 16
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+vaadin:
+  launch-browser: false
+  allowed-packages: cv.yuhatine.chae
+  copilot:
+    enable: false
+
+chae:
+  limits:
+    max-request-body-bytes: ${MAX_REQUEST_BODY_BYTES:4096}
+    max-query-length: ${MAX_QUERY_LENGTH:2048}
+    inbound-concurrency: ${INBOUND_CONCURRENCY:256}
+    upstream-concurrency: ${UPSTREAM_CONCURRENCY:32}
+    image-concurrency: ${IMAGE_CONCURRENCY:24}
+  proxy:
+    file: ${PROXY_FILE:proxies.txt}
+    direct: ${PROXY_DIRECT:true}
+    cooldown: ${PROXY_COOLDOWN:30s}
+    max-idle-connections: ${PROXY_MAX_IDLE_CONNECTIONS:16}
+  upstream:
+    site-url: ${SHINIGAMI_SITE_URL:https://s1.shinigami.mx}
+    api-base: ${SHINIGAMI_API_BASE:https://api.shinigami.io/v1}
+    cdn-base: ${SHINIGAMI_CDN_BASE:https://cdn.shinigami.gg}
+    api-allowed-hosts: ${API_ALLOWED_HOSTS:api.shinigami.io}
+    cdn-allowed-hosts: ${CDN_ALLOWED_HOSTS:cdn.shinigami.gg}
+    timeout: ${UPSTREAM_TIMEOUT:15s}
+    image-timeout: ${IMAGE_TIMEOUT:30s}
+    max-body-bytes: ${MAX_UPSTREAM_BODY_BYTES:4194304}
+    max-image-bytes: ${MAX_IMAGE_BYTES:26214400}
+    max-image-streams: ${MAX_IMAGE_STREAMS:24}
+    attempts: ${UPSTREAM_ATTEMPTS:3}
+    backoff: ${UPSTREAM_BACKOFF:150ms}
+    circuit-failure-threshold: ${CIRCUIT_FAILURE_THRESHOLD:5}
+    circuit-cooldown: ${CIRCUIT_COOLDOWN:20s}
+    user-agent: Mozilla/5.0 (compatible; ComicMetadataService/1.0; +https://example.invalid)
+    tls-insecure-skip-verify: false
+  images:
+    hmac-key: ${IMAGE_HMAC_KEY:}
+    previous-keys: ${IMAGE_HMAC_PREVIOUS_KEYS:}
+    registry-size: ${IMAGE_REGISTRY_SIZE:200000}
+    registry-ttl: ${IMAGE_REGISTRY_TTL:168h}
+  rate-limit:
+    requests: ${RATE_LIMIT_REQUESTS:60}
+    image-requests: ${IMAGE_RATE_LIMIT_REQUESTS:1200}
+    window: ${RATE_LIMIT_WINDOW:1m}
+    max-ips: ${RATE_LIMIT_MAX_IPS:100000}
+    cleanup-interval: ${RATE_LIMIT_CLEANUP_INTERVAL:30s}
+    trusted-proxy-cidrs: ${TRUSTED_PROXY_CIDRS:}
+  cache:
+    max-entries: ${CACHE_MAX_ENTRIES:5000}
+    max-bytes: ${CACHE_MAX_BYTES:67108864}
+    ttl-home: ${CACHE_TTL_HOME:60s}
+    ttl-list: ${CACHE_TTL_LIST:45s}
+    ttl-popular: ${CACHE_TTL_POPULAR:120s}
+    ttl-taxonomy: ${CACHE_TTL_TAXONOMY:300s}
+    ttl-detail: ${CACHE_TTL_DETAIL:120s}
+    ttl-reviews: ${CACHE_TTL_REVIEWS:90s}
+    ttl-chapters: ${CACHE_TTL_CHAPTERS:60s}
+    ttl-chapter: ${CACHE_TTL_CHAPTER:90s}
+    ttl-image-metadata: ${CACHE_TTL_IMAGE_METADATA:120s}
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:}
+
+logging:
+  level:
+    root: ${LOG_LEVEL:INFO}
+    cv.yuhatine.chae: ${LOG_LEVEL:INFO}
+    org.atmosphere: WARN
+    com.vaadin: WARN
