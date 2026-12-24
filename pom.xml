@@ -13,7 +13,7 @@
 
   <groupId>cv.yuhatine</groupId>
   <artifactId>chae</artifactId>
-  <version>1.0.0</version>
+  <version>1.0.1</version>
   <name>Chae</name>
   <description>Comic discovery, library and reader with a REST API, built with Spring Boot and Vaadin Flow.</description>
   <url>https://chae.yuhatine.cv</url>
