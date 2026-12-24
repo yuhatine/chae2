@@ -59,11 +59,11 @@ Accepted keys: `q`, `type`, `status`, `format`, `subformat`/`subformats`, `genre
 
 ## Upstream contract
 
-- Base `https://api.shinigami.io/v1`, site `https://s1.shinigami.mx`, CDN `https://cdn.shinigami.gg` (all configurable).
+- Base `https://api.shinigami.io/v1`, site `https://s2.shinigami.mx` (the upstream moved from `s1.shinigami.mx`, which now redirects with HTTP 301 to `s2.shinigami.mx`), CDN `https://cdn.shinigami.gg` (all configurable).
 - Headers: `Accept: application/json`, `Origin`/`Referer` from the site URL, configured user agent.
 - Envelope `retcode` required; non-zero is an upstream failure. `meta.has_next`, `meta.next_cursor` (string or number).
 - Endpoints used: `/manga/list`, `/manga/top`, `/manga/recommendation/lists`, `/manga/recommendation/lists/{slug}`, `/taxonomy/list`, `/manga/detail/{id}`, `/manga/{id}/similar`, `/manga/{id}/reviews`, `/chapter/{id}/list`, `/chapter/detail/{id}`.
-- Identifier extraction accepts a UUID or an HTTPS URL on `s1.shinigami.mx`, `shinigami.mx`, or `www.shinigami.mx` without query/fragment; rejects other schemes, hosts, and malformed IDs.
+- Identifier extraction accepts a UUID or an HTTPS URL on `s2.shinigami.mx`, `s1.shinigami.mx`, `shinigami.mx`, or `www.shinigami.mx` without query/fragment; rejects other schemes, hosts, and malformed IDs.
 - Upstream bodies are bounded (4 MiB default). Timeouts, attempts, concurrency, and circuit breaker apply to every upstream request.
 - Raw upstream payloads are never exposed; provider models are normalized into public DTOs.
 

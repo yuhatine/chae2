@@ -68,7 +68,7 @@ public class ChaeProperties {
     }
 
     public static class Upstream {
-        private String siteUrl = "https://s1.shinigami.mx";
+        private String siteUrl = "https://s2.shinigami.mx";
         private String apiBase = "https://api.shinigami.io/v1";
         private String cdnBase = "https://cdn.shinigami.gg";
         private String apiAllowedHosts = "api.shinigami.io";

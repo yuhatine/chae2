@@ -137,7 +137,7 @@ Blank lines and lines starting with `#` or `;` are ignored. Invalid lines are sk
 
 | Variable | Default | Meaning |
 | --- | --- | --- |
-| `SHINIGAMI_SITE_URL` | `https://s1.shinigami.mx` | Site URL for public links and upstream Referer/Origin |
+| `SHINIGAMI_SITE_URL` | `https://s2.shinigami.mx` | Site URL for public links and upstream Referer/Origin (the legacy `s1.shinigami.mx` domain redirects to `s2`) |
 | `SHINIGAMI_API_BASE` | `https://api.shinigami.io/v1` | Upstream API base (HTTPS; loopback HTTP only for tests) |
 | `SHINIGAMI_CDN_BASE` | `https://cdn.shinigami.gg` | Documented CDN base |
 | `API_ALLOWED_HOSTS` | `api.shinigami.io` | Exact upstream API host allowlist |

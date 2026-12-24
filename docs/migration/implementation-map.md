@@ -51,3 +51,9 @@ This table maps every legacy API route and frontend feature to the Spring Boot/V
 4. **Vaadin UI traffic** is not subject to the API request quota so page navigation and Vaadin internal requests do not consume external API budget.
 5. **Client-side JS**: limited to browser storage, pre-paint theme, auto-scroll, pinch zoom, visible-page observation, image retry, and offline banner, as required for a Vaadin server-driven UI.
 6. **Unknown UI routes**: the Vaadin not-found view is rendered and the initial document response carries HTTP 404 (`UiNotFoundStatusFilter`).
+
+## Upstream domain update (2026-12-24)
+
+- The upstream public site moved from `https://s1.shinigami.mx` to `https://s2.shinigami.mx` (`s1` responds with HTTP 301 to `s2`). `SHINIGAMI_SITE_URL` now defaults to `https://s2.shinigami.mx`, and `UpstreamParams` accepts `s2.shinigami.mx` in addition to the legacy hosts.
+- The upstream API (`https://api.shinigami.io/v1`) and CDN (`https://cdn.shinigami.gg`) were unchanged and remain the configured defaults.
+- `ProxyPool` rotates away from proxies that answer with 403/407/429 and cools them down (bounded by `UPSTREAM_ATTEMPTS`); direct mode does not retry an upstream 403.

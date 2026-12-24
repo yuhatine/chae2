@@ -125,6 +125,6 @@ If any criterion fails, the old repository stays and the exact blocker is report
 ## Execution status
 
 - Stage 0: completed. Backups created and verified, source imported into `migration-reference/` (removed after parity), inventories written under `docs/migration/`, baselines recorded.
-- Stage 1: completed. Spring Boot 4.2.1 REST API implemented in `cv.yuhatine.chae.api`/`application`/`domain`/`infrastructure`; `mvn -B verify` runs 68 tests, including full-context contract tests for every route and image-proxy security tests.
+- Stage 1: completed. Spring Boot 4.2.1 REST API implemented in `cv.yuhatine.chae.api`/`application`/`domain`/`infrastructure`; `mvn -B verify` runs 70 tests, including full-context contract tests for every route and image-proxy security tests.
 - Stage 2: completed. Vaadin Flow 25.4.1 views cover every route and feature; browser verification against the production JAR passes 80/80 checks (styles, locales, mobile overflow, reader, library, settings, offline, data saver, auto-scroll, progress restore, import/export).
 - Stage 3: completed. Production JAR builds and starts, health checks pass, CI workflow added, documentation updated, `yuhatine/comic-api` retired with evidence in `docs/migration/repository-retirement.md`.

@@ -442,7 +442,8 @@ public final class UpstreamParams {
         while (normalized.endsWith(".")) {
             normalized = normalized.substring(0, normalized.length() - 1);
         }
-        return normalized.equals("s1.shinigami.mx")
+        return normalized.equals("s2.shinigami.mx")
+                || normalized.equals("s1.shinigami.mx")
                 || normalized.equals("shinigami.mx")
                 || normalized.equals("www.shinigami.mx");
     }

@@ -51,7 +51,7 @@ chae:
     cooldown: ${PROXY_COOLDOWN:30s}
     max-idle-connections: ${PROXY_MAX_IDLE_CONNECTIONS:16}
   upstream:
-    site-url: ${SHINIGAMI_SITE_URL:https://s1.shinigami.mx}
+    site-url: ${SHINIGAMI_SITE_URL:https://s2.shinigami.mx}
     api-base: ${SHINIGAMI_API_BASE:https://api.shinigami.io/v1}
     cdn-base: ${SHINIGAMI_CDN_BASE:https://cdn.shinigami.gg}
     api-allowed-hosts: ${API_ALLOWED_HOSTS:api.shinigami.io}

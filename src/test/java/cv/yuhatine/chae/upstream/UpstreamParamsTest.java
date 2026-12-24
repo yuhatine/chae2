@@ -80,6 +80,10 @@ class UpstreamParamsTest {
         assertThat(UpstreamParams.extractId(UUID.toUpperCase(), "series")).isEqualTo(UUID);
         assertThat(UpstreamParams.extractId("https://s1.shinigami.mx/series/" + UUID, "series"))
                 .isEqualTo(UUID);
+        assertThat(UpstreamParams.extractId("https://s2.shinigami.mx/series/" + UUID, "series"))
+                .isEqualTo(UUID);
+        assertThat(UpstreamParams.extractId("https://s2.shinigami.mx/chapter/" + UUID, "chapter"))
+                .isEqualTo(UUID);
         assertThat(UpstreamParams.extractId("https://shinigami.mx/chapter/" + UUID, "chapter"))
                 .isEqualTo(UUID);
         assertThatThrownBy(() -> UpstreamParams.extractId("https://evil.example/series/" + UUID, "series"))

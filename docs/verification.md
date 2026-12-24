@@ -30,12 +30,13 @@ Legacy Chae Next.js checks were already recorded in the repository history: `npm
 ```sh
 cd /root/chae && mvn -B verify
 ```
-Result: `BUILD SUCCESS`, `Tests run: 68, Failures: 0, Errors: 0, Skipped: 0` across 14 test classes:
+Result: `BUILD SUCCESS`, `Tests run: 70, Failures: 0, Errors: 0, Skipped: 0` across 15 test classes:
 
-- `UpstreamParamsTest` (7): slug tokens, aliases, defaults, cache keys, invalid values, identifier extraction, clamping.
+- `UpstreamParamsTest` (7): slug tokens, aliases, defaults, cache keys, invalid values, identifier extraction (including `s2.shinigami.mx`), clamping.
 - `ShinigamiClientTest` (11): upstream paths/queries, cover rewriting, popular cursor/positions, recommendations, taxonomies/filters, detail/similar/reviews/home, retcode error redaction, 404 mapping, chapter `all` loop bound, chapter image proxy rewriting.
 - `CircuitBreakerTest` (1).
 - `ProxyLoaderTest` (4): URL with credentials, SOCKS5, `host:port:user:pass`, comments, redacted diagnostics, strict/lenient, missing file.
+- `ProxyPoolTest` (2): a blocked proxy returning 403 is rotated away and cooled down while the healthy proxy succeeds; direct mode does not retry an upstream 403.
 - `ClientIpResolverTest` (7): untrusted peers, header precedence, trusted chains, Forwarded, malformed chains, IPv6, invalid CIDR.
 - `RateLimiterTest` (3).
 - `ImageRegistryTest` (5): canonicalization, rejection of untrusted/malformed URLs, HMAC register/resolve/expiry, bounded size, chapter image URL building.
@@ -113,7 +114,31 @@ A Playwright suite against `http://127.0.0.1:8082` (production mode) verified 80
 
 Final result: **80/80 passed** (exit code 0).
 
-## 6. Known environment limitations
+## 6. Upstream domain update (verified 2026-12-24)
+
+Shinigami moved its public site from `s1.shinigami.mx` to `s2.shinigami.mx` (`s1` now returns HTTP 301 to `s2`). The API base `https://api.shinigami.io/v1` and CDN `https://cdn.shinigami.gg` remain the working endpoints.
+
+Changes made:
+
+- Default `SHINIGAMI_SITE_URL` is now `https://s2.shinigami.mx` in `ChaeProperties`, `application.yaml`, `.env.example` and the local `.env`.
+- `UpstreamParams` accepts URLs on `s2.shinigami.mx`, `s1.shinigami.mx`, `shinigami.mx` and `www.shinigami.mx` for series/chapter identifier extraction.
+- `ProxyPool` now treats HTTP 403/407/429 responses from a configured proxy as proxy failures: the proxy is cooled down and the safe GET is retried through the next proxy (direct mode never retries an upstream 403). The local `proxies.txt` has 3000 HTTP proxies of which roughly 15% return Cloudflare 403 HTML pages; previously a single such response failed the whole home aggregation.
+
+Before the fix (local `.env` with `proxies.txt`): `GET /v1/home?limit=2` -> `502 upstream_error`, log `upstream failure error=upstream request failed: upstream returned status 403` (3/3 attempts).
+
+After the fix, against the live upstream:
+
+| Check | Result |
+| --- | --- |
+| `mvn -B test` | `Tests run: 70, Failures: 0, Errors: 0, Skipped: 0`, `BUILD SUCCESS` |
+| Direct mode `GET /v1/home?limit=2` (3 attempts) | `200` 3/3; `hero=15 recommendations=13 popularDaily=2 projects=2 latestUpdates=2` |
+| Direct mode `series[0].url` | `https://s2.shinigami.mx/series/3d7cb9bd-9ecf-44ed-9ad0-1c714b06d218` |
+| Proxy mode `GET /v1/home?limit=2` (10 attempts after fix) | `200` 10/10, no errors in log |
+| Proxy mode `GET /v1/home` (15 more) | `200` 15/15 |
+| Browser (Playwright Chromium) direct + proxy, home -> series -> reader | **26/26 checks passed**; home hero present, 22 series cards, covers from `/cdn-img/proxy/...`, series chapters shown, reader first image loaded |
+| Image proxy `GET /cdn-img/proxy/{hash}` | `200 image/webp`, 73,190 bytes, valid WebP 850x527 |
+
+## 7. Known environment limitations
 
 - `WebFetch` refused arbitrary hosts in this environment; framework compatibility was verified from the published Maven Central POMs and by compiling/running the application instead of fetching documentation pages.
 - The live upstream (`api.shinigami.io` / `cdn.shinigami.gg`) was used for end-to-end smoke checks; deterministic contract tests use local fixture servers.

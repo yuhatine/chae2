@@ -286,8 +286,19 @@ public class ProxyPool {
             }
             try {
                 Response response = call.execute();
-                if (response.code() >= 500 && attempt < totalAttempts - 1 && idempotent(request)) {
-                    markSuccess(handle.endpoint());
+                int code = response.code();
+                boolean upstreamFailure = code >= 500;
+                // Blocked or misconfigured proxies answer with proxy/edge errors
+                // (403, 407, 429). Treat those as proxy failures and rotate.
+                boolean proxyFailure = handle.endpoint() != null
+                        && (code == 403 || code == 407 || code == 429);
+                if ((upstreamFailure || proxyFailure) && attempt < totalAttempts - 1
+                        && idempotent(request)) {
+                    if (proxyFailure) {
+                        markFailure(handle.endpoint());
+                    } else {
+                        markSuccess(handle.endpoint());
+                    }
                     response.close();
                     sleepBackoff(attempt);
                     continue;
