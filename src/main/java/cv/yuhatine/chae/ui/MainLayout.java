@@ -10,11 +10,15 @@ import com.vaadin.flow.component.checkbox.Checkbox;
 import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.html.Anchor;
 import com.vaadin.flow.component.html.Div;
+import com.vaadin.flow.component.html.Image;
 import com.vaadin.flow.component.html.Main;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.select.Select;
+import com.vaadin.flow.router.AfterNavigationEvent;
+import com.vaadin.flow.router.AfterNavigationObserver;
+import com.vaadin.flow.router.Location;
 import cv.yuhatine.chae.ui.components.ErrorPanel;
 import cv.yuhatine.chae.ui.components.StorageSync;
 import cv.yuhatine.chae.ui.state.LibraryRecord;
@@ -35,7 +39,7 @@ import java.util.concurrent.CompletableFuture;
  * browser-storage synchronization and the style/theme controls. Subclasses
  * provide the route content.
  */
-public abstract class MainLayout extends VerticalLayout {
+public abstract class MainLayout extends VerticalLayout implements AfterNavigationObserver {
 
     private static final String[] THEME_SEQUENCE = {"light", "dark", "system"};
 
@@ -46,6 +50,7 @@ public abstract class MainLayout extends VerticalLayout {
     private final StorageSync storageSync = new StorageSync();
     private Runnable stateListener;
     private boolean storageStarted;
+    private String renderedLocation;
 
     protected MainLayout() {
         setPadding(false);
@@ -85,6 +90,7 @@ public abstract class MainLayout extends VerticalLayout {
         };
         state.addListener(stateListener);
         BrowserStore.setupOfflineBanner();
+        renderedLocation = currentLocation();
         renderAll();
         if (!state.isLoaded()) {
             if (!storageStarted) {
@@ -103,6 +109,33 @@ public abstract class MainLayout extends VerticalLayout {
             state.removeListener(stateListener);
         }
         super.onDetach(event);
+    }
+
+    /**
+     * Vaadin reuses the view instance when only route or query parameters
+     * change (for example search pagination {@code ?page=2} to
+     * {@code ?page=3}, popular period tabs, or the next reader chapter), so
+     * {@code onAttach} does not run again. Rebuild the content whenever the
+     * location actually changed; the initial navigation is already rendered
+     * from {@code onAttach} and is skipped here.
+     */
+    @Override
+    public void afterNavigation(AfterNavigationEvent event) {
+        String location = event.getLocation().getPathWithQueryParameters();
+        if (location.equals(renderedLocation) || getUI().isEmpty()) {
+            return;
+        }
+        renderedLocation = location;
+        renderAll();
+    }
+
+    private String currentLocation() {
+        UI ui = UI.getCurrent();
+        if (ui == null) {
+            return null;
+        }
+        Location location = ui.getInternals().getActiveViewLocation();
+        return location == null ? null : location.getPathWithQueryParameters();
     }
 
     /** Rebuilds the shell and the route content. */
@@ -135,8 +168,14 @@ public abstract class MainLayout extends VerticalLayout {
         headerHost.removeAll();
         Div header = Dom.div("site-header");
         Div inner = Dom.div("container-content", "header-inner");
-        Anchor brand = new Anchor("/", Ui.tr("common.appName") + ".");
+        Anchor brand = new Anchor("/");
         brand.addClassName("brand");
+        Image logo = new Image("/chae/logo.svg", "");
+        logo.addClassName("brand-logo");
+        logo.getElement().setAttribute("aria-hidden", "true");
+        logo.setWidth("28px");
+        logo.setHeight("28px");
+        brand.add(logo, new Span(Ui.tr("common.appName") + "."));
         brand.getElement().setAttribute("aria-label",
                 Ui.tr("common.appName") + ": " + Ui.tr("common.tagline"));
         inner.add(brand);
@@ -322,12 +361,25 @@ public abstract class MainLayout extends VerticalLayout {
                 .thenAccept(result -> ui.access(() -> state.applyRefreshResult(result)));
     }
 
-    /** Sets the browser tab title. */
+    /** Sets the browser tab title and keeps social meta in sync with the route. */
     protected void setPageTitle(String title) {
         UI ui = UI.getCurrent();
         if (ui != null) {
-            ui.getPage().setTitle(title == null || title.isEmpty()
-                    ? Ui.tr("common.appName") : title + " · " + Ui.tr("common.appName"));
+            String fullTitle = title == null || title.isEmpty()
+                    ? Ui.tr("common.appName") : title + " \u00b7 " + Ui.tr("common.appName");
+            ui.getPage().setTitle(fullTitle);
+            ui.getPage().executeJs("""
+                    const setMeta = (selector, attr, value) => {
+                      const el = document.head.querySelector(selector);
+                      if (el) el.setAttribute(attr, value);
+                    };
+                    setMeta('meta[property="og:title"]', 'content', $0);
+                    setMeta('meta[name="twitter:title"]', 'content', $0);
+                    setMeta('meta[property="og:url"]', 'content',
+                      'https://chae.yuhatine.cv' + window.location.pathname);
+                    setMeta('link[rel="canonical"]', 'href',
+                      'https://chae.yuhatine.cv' + window.location.pathname);
+                    """, fullTitle);
         }
     }
 
