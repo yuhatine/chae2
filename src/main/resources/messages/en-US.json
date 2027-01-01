@@ -374,7 +374,12 @@
     "styleMonochrome": "Monochrome",
     "styleMonochromeDescription": "Quiet black-and-white surfaces, fine rules and restrained editorial type.",
     "styleNeobrutalism": "Neobrutalism",
-    "styleNeobrutalismDescription": "High-contrast black and white, square edges, heavy rules, offset shadows and bold type."
+    "styleNeobrutalismDescription": "High-contrast black and white, square edges, heavy rules, offset shadows and bold type.",
+    "on": "On",
+    "off": "Off",
+    "interfaceLanguage": "Interface language",
+    "manualRefreshDescription": "Check saved comics for new chapters right now.",
+    "speedValue": "{count} px/s"
   },
   "errors": {
     "notFoundTitle": "Page not found",
@@ -403,5 +408,11 @@
     "statusRegion": "Status",
     "closeDialog": "Close dialog",
     "externalNone": "No external links"
+  },
+  "seo": {
+    "title": "Chae — A quiet place to read comics",
+    "description": "Chae is a quiet place to read comics: explore popular manga, manhwa and manhua, curated collections and the latest chapters in a clean, distraction-free reader. No account needed, progress saved in your browser.",
+    "keywords": "Chae, read comics, manga, manhwa, manhua, comics online, read manga, latest chapters, popular comics",
+    "imageAlt": "Chae logo — A quiet place to read comics"
   }
 }

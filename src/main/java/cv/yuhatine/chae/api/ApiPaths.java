@@ -10,20 +10,58 @@ public final class ApiPaths {
     }
 
     public static boolean prefersHtml(HttpServletRequest request) {
+        return !explicitlyPrefersJson(request);
+    }
+
+    /**
+     * Returns true only when the client explicitly asks for JSON and does not
+     * give HTML (directly or through a wildcard) a higher quality value.
+     * Missing, empty and wildcard-only Accept headers therefore select HTML,
+     * which is essential for social-media crawlers that fetch the root page
+     * without an HTML-specific Accept header.
+     */
+    public static boolean explicitlyPrefersJson(HttpServletRequest request) {
         String accept = request.getHeader("Accept");
-        if (accept == null || accept.isEmpty()) {
+        if (accept == null || accept.isBlank()) {
             return false;
         }
-        String lower = accept.toLowerCase(Locale.ROOT);
-        int html = lower.indexOf("text/html");
-        if (html < 0) {
-            return false;
+
+        double jsonQuality = -1;
+        double htmlQuality = -1;
+        for (String part : accept.split(",")) {
+            String[] pieces = part.trim().split(";");
+            if (pieces.length == 0) {
+                continue;
+            }
+            String mediaType = pieces[0].trim().toLowerCase(Locale.ROOT);
+            double quality = quality(pieces);
+            if (quality < 0) {
+                continue;
+            }
+            if (mediaType.equals("application/json")) {
+                jsonQuality = Math.max(jsonQuality, quality);
+            }
+            if (mediaType.equals("text/html") || mediaType.equals("text/*")
+                    || mediaType.equals("*/*")) {
+                htmlQuality = Math.max(htmlQuality, quality);
+            }
         }
-        int json = lower.indexOf("application/json");
-        if (json >= 0 && json < html) {
-            return false;
+        return jsonQuality > 0 && jsonQuality >= htmlQuality;
+    }
+
+    private static double quality(String[] pieces) {
+        double quality = 1;
+        for (int i = 1; i < pieces.length; i++) {
+            String parameter = pieces[i].trim().toLowerCase(Locale.ROOT);
+            if (parameter.startsWith("q=")) {
+                try {
+                    quality = Double.parseDouble(parameter.substring(2));
+                } catch (NumberFormatException ex) {
+                    return -1;
+                }
+            }
         }
-        return true;
+        return quality >= 0 && quality <= 1 ? quality : -1;
     }
 
     public static boolean isVaadinRequest(HttpServletRequest request) {
@@ -52,7 +90,7 @@ public final class ApiPaths {
         if (path.equals("/healthz") || path.equals("/readyz")) {
             return true;
         }
-        return path.equals("/") && !prefersHtml(request);
+        return path.equals("/") && explicitlyPrefersJson(request);
     }
 
     public static String path(HttpServletRequest request) {

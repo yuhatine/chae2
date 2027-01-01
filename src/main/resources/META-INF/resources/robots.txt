@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /v1/
+Disallow: /cdn-img/
+Disallow: /library
+Disallow: /settings
+Disallow: /reader/
+
+Sitemap: https://chae.yuhatine.cv/sitemap.xml

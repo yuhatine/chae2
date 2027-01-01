@@ -12,10 +12,10 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 /**
- * Preserves the API contract for GET / (concise JSON metadata) while letting
- * browsers reach the Vaadin home view. Requests that prefer HTML continue to
- * the UI; JSON clients (Accept: application/json, *&#47;* or no Accept) receive
- * the metadata document.
+ * Preserves the API contract for clients that explicitly request JSON from
+ * GET /, while letting every other client reach the Vaadin home view. In
+ * particular, missing and wildcard Accept headers select HTML so social
+ * crawlers can read the Open Graph and Twitter Card metadata.
  */
 @Component
 @Order(7)
@@ -30,7 +30,10 @@ public class RootMetadataFilter extends OncePerRequestFilter {
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
             throws ServletException, IOException {
-        if (!"/".equals(ApiPaths.path(request)) || ApiPaths.prefersHtml(request)
+        if ("/".equals(ApiPaths.path(request))) {
+            response.addHeader("Vary", "Accept");
+        }
+        if (!"/".equals(ApiPaths.path(request)) || !ApiPaths.explicitlyPrefersJson(request)
                 || ApiPaths.isVaadinRequest(request)) {
             chain.doFilter(request, response);
             return;

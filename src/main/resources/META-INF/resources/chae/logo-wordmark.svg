@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 192" role="img" aria-label="Chae">
+  <rect width="192" height="192" rx="42" fill="#101010"/>
+  <path d="M 131.7 63.9 A 48 48 0 1 0 131.7 128.1" fill="none" stroke="#ffffff" stroke-width="20" stroke-linecap="round"/>
+  <circle cx="145" cy="96" r="9" fill="#ffffff"/>
+  <text x="224" y="128" font-family="'Avenir Next','Helvetica Neue',Arial,sans-serif" font-size="96" font-weight="600" letter-spacing="-3" fill="#101010">Chae.</text>
+</svg>

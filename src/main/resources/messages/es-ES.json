@@ -374,7 +374,12 @@
     "styleMonochrome": "Monocromo",
     "styleMonochromeDescription": "Superficies blancas y negras serenas, reglas finas y tipografía editorial contenida.",
     "styleNeobrutalism": "Neobrutalismo",
-    "styleNeobrutalismDescription": "Blanco y negro de alto contraste, bordes rectos, reglas gruesas, sombras desplazadas y tipografía contundente."
+    "styleNeobrutalismDescription": "Blanco y negro de alto contraste, bordes rectos, reglas gruesas, sombras desplazadas y tipografía contundente.",
+    "on": "Activado",
+    "off": "Desactivado",
+    "interfaceLanguage": "Idioma de la interfaz",
+    "manualRefreshDescription": "Busca capítulos nuevos en tus cómics guardados ahora.",
+    "speedValue": "{count} px/s"
   },
   "errors": {
     "notFoundTitle": "Página no encontrada",
@@ -403,5 +408,11 @@
     "statusRegion": "Estado",
     "closeDialog": "Cerrar diálogo",
     "externalNone": "Sin enlaces externos"
+  },
+  "seo": {
+    "title": "Chae — Un lugar tranquilo para leer cómics",
+    "description": "Chae es un lugar tranquilo para leer cómics: explora manga, manhwa y manhua populares, colecciones recomendadas y los capítulos más recientes en un lector limpio y sin distracciones. Sin cuenta, tu progreso se guarda en tu navegador.",
+    "keywords": "Chae, leer cómics, manga, manhwa, manhua, cómics online, leer manga, capítulos recientes, cómics populares",
+    "imageAlt": "Logo de Chae — Un lugar tranquilo para leer cómics"
   }
 }

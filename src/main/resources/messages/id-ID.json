@@ -374,7 +374,12 @@
     "styleMonochrome": "Monokrom",
     "styleMonochromeDescription": "Permukaan hitam-putih tenang, garis halus, dan tipografi editorial yang tertahan.",
     "styleNeobrutalism": "Neobrutalisme",
-    "styleNeobrutalismDescription": "Hitam-putih kontras tinggi, sudut siku, garis tebal, bayangan offset, dan huruf tebal."
+    "styleNeobrutalismDescription": "Hitam-putih kontras tinggi, sudut siku, garis tebal, bayangan offset, dan huruf tebal.",
+    "on": "Aktif",
+    "off": "Nonaktif",
+    "interfaceLanguage": "Bahasa antarmuka",
+    "manualRefreshDescription": "Periksa komik tersimpan untuk chapter baru sekarang.",
+    "speedValue": "{count} px/dtk"
   },
   "errors": {
     "notFoundTitle": "Halaman tidak ditemukan",
@@ -403,5 +408,11 @@
     "statusRegion": "Status",
     "closeDialog": "Tutup dialog",
     "externalNone": "Tidak ada tautan eksternal"
+  },
+  "seo": {
+    "title": "Chae — Tempat tenang untuk membaca komik",
+    "description": "Chae adalah tempat tenang untuk membaca komik: jelajahi manga, manhwa, dan manhua populer, koleksi rekomendasi, dan chapter terbaru dengan reader yang bersih tanpa gangguan. Tanpa akun, progres tersimpan di browser kamu.",
+    "keywords": "Chae, baca komik, manga, manhwa, manhua, komik online, baca manga, chapter terbaru, komik populer",
+    "imageAlt": "Logo Chae — Tempat tenang untuk membaca komik"
   }
 }

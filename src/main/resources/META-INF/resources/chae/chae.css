@@ -303,6 +303,9 @@ img {
 }
 
 .brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
   font-family: var(--font-display);
   font-size: 1.5rem;
   font-weight: 600;
@@ -368,6 +371,16 @@ img {
 
 @media (max-width: 767px) {
   .header-actions .locale-select { display: none; }
+}
+
+/* Medium widths (tablets, desktop mode on phones): keep the header in one
+   uncrowded row instead of squeezing brand, nav and actions together. */
+@media (min-width: 768px) and (max-width: 1100px) {
+  .header-inner { gap: 0.5rem; flex-wrap: nowrap; }
+  .brand { font-size: 1.3rem; }
+  .nav-link { padding: 0 0.55rem; font-size: 0.84rem; }
+  .locale-select { min-width: 7.5rem; }
+  .theme-toggle { white-space: nowrap; }
 }
 
 .mobile-menu-dialog {
@@ -1424,75 +1437,167 @@ img {
 
 /* ---------------------------------------------------------------- settings */
 
+.settings-page .chae-page-header { margin-bottom: 0.75rem; }
+
+.settings-save-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  padding: 0.35rem 0.85rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--muted-foreground);
+  margin-bottom: 1.75rem;
+}
+
+.settings-save-dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--foreground);
+  flex: none;
+}
+
 .settings-layout {
   display: grid;
-  gap: 2.5rem;
+  gap: 1.5rem;
+  align-items: start;
 }
 
 @media (min-width: 1024px) {
-  .settings-layout {
-    grid-template-columns: 14rem minmax(0, 1fr);
-  }
+  .settings-layout { grid-template-columns: 13rem minmax(0, 1fr); gap: 2.5rem; }
 }
 
+/* Category nav: a solid full-bleed sticky bar below the desktop breakpoint so
+   scrolled content never shows through between the pills. The site header
+   scrolls away, so the bar sticks to the very top. */
 .settings-nav {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 1rem;
-  align-items: flex-start;
-  align-content: start;
+  align-items: center;
+  gap: 0.5rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: var(--background);
+  border-bottom: 1px solid var(--border);
+  box-shadow: 0 0.5rem 1rem rgb(0 0 0 / 0.07);
+  margin-inline: -1rem;
+  padding: 0.55rem 1rem;
+}
+
+.settings-nav::-webkit-scrollbar { display: none; }
+
+@media (min-width: 640px) {
+  .settings-nav { margin-inline: -1.5rem; padding-inline: 1.5rem; }
 }
 
 @media (min-width: 1024px) {
   .settings-nav {
     flex-direction: column;
-    position: sticky;
+    overflow: visible;
     top: 5rem;
+    margin-inline: 0;
+    padding: 0;
+    border-bottom: 0;
+    background: transparent;
+    box-shadow: none;
+    align-items: stretch;
   }
 }
 
 .settings-nav a {
   display: inline-flex;
   align-items: center;
-  min-height: 2.25rem;
-  padding-left: 0.75rem;
-  border-left: 1px solid transparent;
-  font-size: 0.875rem;
-  font-weight: 500;
+  min-height: 2.75rem;
+  padding: 0.4rem 0.95rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  font-size: 0.87rem;
+  line-height: 1.2;
+  font-weight: 600;
   color: var(--muted-foreground);
+  white-space: nowrap;
+  text-decoration: none;
+  box-sizing: border-box;
 }
 
 .settings-nav a:hover,
 .settings-nav a:focus-visible {
-  border-left-color: var(--border-strong);
+  border-color: var(--foreground);
   color: var(--foreground);
 }
 
 :root[data-style='neobrutalism'] .settings-nav a {
-  border-left: 2px solid transparent;
+  border: 2px solid var(--border-strong);
   text-transform: uppercase;
   font-size: 0.75rem;
   letter-spacing: 0.06em;
   font-weight: 700;
 }
 
-:root[data-style='neobrutalism'] .settings-nav a:hover,
-:root[data-style='neobrutalism'] .settings-nav a:focus-visible {
-  border-left-color: var(--foreground);
+.settings-content {
+  max-width: 46rem;
+  min-width: 0;
+  width: 100%;
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
 }
 
-.settings-content {
-  max-width: 48rem;
-  min-width: 0;
+@media (min-width: 1024px) {
+  .settings-content { margin-inline: 0; }
 }
 
 .settings-section {
-  margin-bottom: 3rem;
-  scroll-margin-top: 5rem;
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius-md) + 4px);
+  background: var(--surface);
+  padding: 1.1rem 1rem 0.35rem;
+  scroll-margin-top: 4.75rem;
 }
 
-.settings-section > .chae-muted {
-  margin-bottom: 0.75rem;
+@media (min-width: 720px) {
+  .settings-section { padding: 1.5rem 1.75rem 0.75rem; scroll-margin-top: 5rem; }
+}
+
+:root[data-style='neobrutalism'] .settings-section {
+  border: 2px solid var(--border-strong);
+  box-shadow: var(--shadow-raised);
+}
+
+.settings-section-head {
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0.9rem;
+  margin-bottom: 0.25rem;
+}
+
+.settings-section-head .chae-section-title { margin: 0; }
+.settings-section-head .chae-muted { margin: 0.25rem 0 0; font-size: 0.88rem; }
+
+/* Proportional type and spacing on phones; comfortable touch targets. */
+@media (max-width: 639px) {
+  .settings-page { padding-block: 1.4rem; }
+  .settings-page .page-title { font-size: 1.95rem; }
+  .settings-page .chae-page-header { padding-bottom: 1rem; }
+  .settings-page .chae-page-description { font-size: 0.9rem; margin-top: 0.5rem; }
+  .settings-save-status { margin-bottom: 1.1rem; }
+  .settings-layout { gap: 1rem; }
+  .settings-content { gap: 1rem; }
+  .settings-section-head .chae-section-title { font-size: 1.3rem; }
+  .setting-row { padding-block: 0.95rem; }
+}
+
+.settings-page vaadin-button,
+.settings-page vaadin-select::part(input-field),
+.settings-page vaadin-text-field::part(input-field) {
+  min-height: 2.75rem;
 }
 
 .settings-rows {
@@ -1502,17 +1607,20 @@ img {
 
 .setting-row {
   display: grid;
-  gap: 0.5rem;
+  gap: 0.65rem;
   border-bottom: 1px solid var(--border);
-  padding-block: 1rem;
+  padding-block: 1.05rem;
 }
 
-@media (min-width: 720px) {
+.setting-row:last-child { border-bottom: 0; }
+
+@media (min-width: 860px) {
   .setting-row {
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) minmax(13rem, auto);
     align-items: center;
-    gap: 1.5rem;
+    gap: 2rem;
   }
+  .setting-row:has(.style-options) { grid-template-columns: minmax(0, 1fr); }
 }
 
 .setting-text {
@@ -1523,13 +1631,15 @@ img {
 }
 
 .setting-title {
-  font-size: 0.9rem;
-  font-weight: 600;
+  font-size: 0.92rem;
+  font-weight: 650;
   color: var(--foreground);
 }
 
 .setting-description {
   font-size: 0.85rem;
+  line-height: 1.45;
+  margin: 0;
 }
 
 .setting-control {
@@ -1539,10 +1649,170 @@ img {
   flex-wrap: wrap;
 }
 
+.setting-control .chae-select { width: 100%; min-width: min(13rem, 100%); }
+@media (min-width: 860px) { .setting-control .chae-select { width: 15rem; } }
+
+.setting-row-danger .setting-title { color: var(--foreground); }
+
+/* Accessible switch button with an explicit track and knob. */
+vaadin-button.settings-switch {
+  --settings-switch-track-width: 3.25rem;
+  --settings-switch-track-height: 1.875rem;
+  --settings-switch-knob-size: 1.375rem;
+  --settings-switch-inset: 0.1875rem;
+  --settings-switch-border-width: 1.5px;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-width: 0;
+  min-height: 2.75rem;
+  margin: 0;
+  padding: 0.375rem 0.25rem;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--foreground);
+  cursor: pointer;
+  font: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+
+vaadin-button.settings-switch::part(label) {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-height: 2rem;
+  padding: 0;
+  overflow: visible;
+}
+
+.settings-switch-track {
+  position: relative;
+  display: inline-block;
+  flex: 0 0 auto;
+  width: var(--settings-switch-track-width);
+  height: var(--settings-switch-track-height);
+  box-sizing: border-box;
+  border: var(--settings-switch-border-width) solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  background: var(--surface-alt);
+  box-shadow: inset 0 1px 3px rgb(0 0 0 / 0.28);
+  transition: background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.settings-switch-knob {
+  position: absolute;
+  top: 50%;
+  left: var(--settings-switch-inset);
+  width: var(--settings-switch-knob-size);
+  height: var(--settings-switch-knob-size);
+  box-sizing: border-box;
+  border: 1.5px solid var(--border-strong);
+  border-radius: 50%;
+  background: var(--foreground);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.38);
+  transform: translateY(-50%);
+  transition: transform 180ms ease, background-color 180ms ease, border-color 180ms ease;
+}
+
+vaadin-button.settings-switch.is-on .settings-switch-track {
+  background: var(--foreground);
+  box-shadow: inset 0 1px 3px rgb(0 0 0 / 0.2);
+}
+
+vaadin-button.settings-switch.is-on .settings-switch-knob {
+  background: var(--background);
+  transform: translate(
+      calc(var(--settings-switch-track-width) - var(--settings-switch-knob-size) - (2 * var(--settings-switch-inset)) - (2 * var(--settings-switch-border-width))),
+      -50%);
+}
+
+.settings-switch-state {
+  min-width: 2.6rem;
+  color: var(--muted-foreground);
+  font-size: 0.9rem;
+  font-weight: 650;
+  line-height: 1;
+  text-align: left;
+  transition: color 180ms ease;
+}
+
+vaadin-button.settings-switch.is-on .settings-switch-state { color: var(--foreground); }
+
+vaadin-button.settings-switch:hover .settings-switch-track {
+  border-color: var(--foreground);
+  box-shadow: inset 0 1px 3px rgb(0 0 0 / 0.28), 0 0 0 3px color-mix(in srgb, var(--foreground) 14%, transparent);
+}
+
+vaadin-button.settings-switch:active .settings-switch-knob {
+  transform: translateY(-50%) scale(0.92);
+}
+
+vaadin-button.settings-switch.is-on:active .settings-switch-knob {
+  transform: translate(
+      calc(var(--settings-switch-track-width) - var(--settings-switch-knob-size) - (2 * var(--settings-switch-inset)) - (2 * var(--settings-switch-border-width))),
+      -50%) scale(0.92);
+}
+
+vaadin-button.settings-switch:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+:root[data-style='neobrutalism'] vaadin-button.settings-switch {
+  border-radius: 0;
+}
+
+:root[data-style='neobrutalism'] vaadin-button.settings-switch {
+  --settings-switch-border-width: 2px;
+}
+
+:root[data-style='neobrutalism'] .settings-switch-track {
+  border-width: 2px;
+  border-radius: 0;
+  box-shadow: 3px 3px 0 var(--border-strong);
+}
+
+:root[data-style='neobrutalism'] .settings-switch-knob {
+  border-width: 2px;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+:root[data-style='neobrutalism'] vaadin-button.settings-switch:hover .settings-switch-track {
+  box-shadow: 3px 3px 0 var(--border-strong);
+}
+
+:root[data-style='neobrutalism'] vaadin-button.settings-switch:focus-visible {
+  outline: 3px solid var(--foreground);
+  outline-offset: 3px;
+}
+
+/* slider with value */
+.settings-slider-wrap {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  width: 100%;
+}
+
+.settings-slider { flex: 1; min-width: 10rem; }
+
+.settings-slider-value {
+  font-variant-numeric: tabular-nums;
+  font-size: 0.85rem;
+  font-weight: 650;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  padding: 0.2rem 0.7rem;
+  white-space: nowrap;
+}
+
+/* visual style cards */
 .style-options {
   display: grid;
   gap: 0.75rem;
-  margin-top: 0.5rem;
+  width: 100%;
 }
 
 @media (min-width: 640px) {
@@ -1551,38 +1821,63 @@ img {
 
 .style-option {
   border: 1px solid var(--border);
-  background: var(--surface);
-  border-radius: var(--radius-sm);
-  padding: 1rem;
+  background: var(--background);
+  border-radius: calc(var(--radius-md) + 2px);
+  padding: 1rem 1.1rem;
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
+  gap: 0.4rem;
+  cursor: pointer;
+  text-align: left;
 }
 
-:root[data-style='neobrutalism'] .style-option {
-  border: 2px solid var(--border-strong);
-  border-radius: 0;
+.style-option:hover { border-color: var(--foreground); }
+.style-option:focus-visible { outline: 2px solid var(--foreground); outline-offset: 2px; }
+.style-option p { margin: 0; font-size: 0.85rem; line-height: 1.45; }
+
+.style-option-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
 }
 
-:root[data-style='monochrome'] .style-option[data-selected='true'] {
+.style-option-title { font-size: 0.95rem; font-weight: 700; }
+
+.style-option-badge {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  background: var(--foreground);
+  color: var(--accent-foreground);
+  border-radius: var(--radius-pill);
+  padding: 0.18rem 0.6rem;
+}
+
+.style-option[data-selected='true'] {
   border-color: var(--foreground);
+  box-shadow: inset 0 0 0 1px var(--foreground);
 }
 
-:root[data-style='neobrutalism'] .style-option[data-selected='true'] {
-  border-color: var(--foreground);
-  box-shadow: var(--shadow-raised);
-}
-
-.style-option-title {
-  font-size: 0.9rem;
-  font-weight: 600;
-}
+:root[data-style='neobrutalism'] .style-option { border: 2px solid var(--border-strong); }
+:root[data-style='neobrutalism'] .style-option[data-selected='true'] { box-shadow: var(--shadow-raised); }
 
 .settings-inline-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.75rem;
+}
+
+.settings-notice {
+  display: block;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 0.7rem 1rem;
+  margin-block: 0.75rem;
+  font-size: 0.88rem;
+  font-weight: 600;
 }
 
 .storage-usage {
@@ -1916,6 +2211,142 @@ kbd {
   padding-top: 1rem;
 }
 
+
+/* Reader chrome: hidden by default on every viewport, toggled by a center tap. */
+body:has(.chae-reader) .site-header,
+body:has(.chae-reader) .site-footer {
+  display: none;
+}
+
+.chae-reader .reader-chrome {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s ease, transform 0.22s ease;
+}
+
+.chae-reader.chae-chrome-visible .reader-chrome {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.chae-reader .reader-toolbar {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 60;
+  transform: translateY(-110%);
+}
+
+.chae-reader.chae-chrome-visible .reader-toolbar {
+  transform: translateY(0);
+}
+
+.chae-reader .reader-toolbar-inner {
+  flex-wrap: nowrap;
+  min-height: 3.25rem;
+}
+
+.chae-reader .reader-progress {
+  font-size: 0.9rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.reader-pill {
+  position: fixed;
+  left: 50%;
+  bottom: max(0.9rem, env(safe-area-inset-bottom));
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 0.15rem;
+  padding: 0.35rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--reader-bg);
+  color: var(--reader-ink);
+  box-shadow: 0 10px 32px rgb(0 0 0 / 0.28);
+  transform: translate(-50%, 160%);
+}
+
+.chae-reader.chae-chrome-visible .reader-pill {
+  transform: translate(-50%, 0);
+}
+
+.reader-pill-item {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--reader-ink);
+  font-size: 1.2rem;
+  line-height: 1;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.reader-pill-item:hover {
+  background: var(--surface-alt);
+  text-decoration: none;
+}
+
+.reader-pill-item.chae-disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.reader-skip-arrows {
+  position: fixed;
+  right: max(0.9rem, env(safe-area-inset-right));
+  bottom: calc(max(0.9rem, env(safe-area-inset-bottom)) + 4.4rem);
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  transform: translateX(160%);
+}
+
+.chae-reader.chae-chrome-visible .reader-skip-arrows {
+  transform: translateX(0);
+}
+
+.reader-skip-arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--reader-bg);
+  color: var(--reader-ink);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.25);
+  font-size: 1.15rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.reader-skip-arrow:hover {
+  background: var(--surface-alt);
+}
+
+.chae-reader .chae-reader-surface {
+  margin-top: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chae-reader .reader-chrome {
+    transition: none;
+  }
+}
+
 /* ----------------------------------------------------- neobrutalism rules */
 
 :root[data-style='neobrutalism'] .site-header {
@@ -2063,4 +2494,10 @@ vaadin-radio-button {
 
 vaadin-upload::part(drop-label) {
   color: var(--muted-foreground);
+}
+
+.brand-logo {
+  border-radius: 7px;
+  display: block;
+  flex: none;
 }

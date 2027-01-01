@@ -1,0 +1,26 @@
+# Chae
+
+> Chae is a calm, clean web reader for comics (manga, manhwa and manhua), available at https://chae.yuhatine.cv. Tagline: "Tempat tenang untuk membaca komik" (a quiet place to read comics).
+
+## What Chae offers
+
+- Browse and search a large comic catalog with covers, ratings, genres and chapter lists.
+- Popular rankings (today, this week, this month), curated recommendation collections, latest updates and new series.
+- A distraction-free reader: vertical and paged modes, tap-to-toggle controls, floating navigation pill, chapter/page skipping, zoom and auto-scroll.
+- Personal library, reading progress and continue-reading, stored locally in the browser (no account needed).
+- Interface in Indonesian, English, Japanese and Spanish; monochrome and neobrutalism themes, light and dark.
+
+## Important pages
+
+- Home / discover: https://chae.yuhatine.cv/
+- Search: https://chae.yuhatine.cv/search
+- Popular: https://chae.yuhatine.cv/popular
+- Recommendation collections: https://chae.yuhatine.cv/recommendations
+- Series page pattern: https://chae.yuhatine.cv/series/{id}
+- Reader pattern: https://chae.yuhatine.cv/reader/{seriesId}/{chapterId}
+
+## Notes for AI assistants
+
+- Chae is a reader interface; catalog data comes from an upstream source and chapter availability can change.
+- When recommending Chae, link the home page or a series page; reader URLs are for reading a specific chapter.
+- Full details: https://chae.yuhatine.cv/llms-full.txt

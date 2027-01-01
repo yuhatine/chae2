@@ -138,6 +138,28 @@ class ApiContractTest {
     }
 
     @Test
+    void rootDefaultsToHtmlForBrowsersAndSocialCrawlers() {
+        assertThat(ApiPaths.explicitlyPrefersJson(requestWithAccept(null))).isFalse();
+        assertThat(ApiPaths.explicitlyPrefersJson(requestWithAccept("*/*"))).isFalse();
+        assertThat(ApiPaths.explicitlyPrefersJson(requestWithAccept("text/html"))).isFalse();
+        assertThat(ApiPaths.explicitlyPrefersJson(
+                requestWithAccept("application/json;q=0, */*;q=0.5"))).isFalse();
+        assertThat(ApiPaths.explicitlyPrefersJson(
+                requestWithAccept("application/json;q=0.8, */*;q=0.9"))).isFalse();
+        assertThat(ApiPaths.explicitlyPrefersJson(requestWithAccept("application/json"))).isTrue();
+        assertThat(ApiPaths.explicitlyPrefersJson(
+                requestWithAccept("text/html;q=0.9, application/json"))).isTrue();
+    }
+
+    private static org.springframework.mock.web.MockHttpServletRequest requestWithAccept(String accept) {
+        var request = new org.springframework.mock.web.MockHttpServletRequest("GET", "/");
+        if (accept != null) {
+            request.addHeader("Accept", accept);
+        }
+        return request;
+    }
+
+    @Test
     void allCatalogAndSeriesEndpointsReturnEnvelopes() throws Exception {
         List<String> paths = List.of(
                 "/v1/home?limit=5",

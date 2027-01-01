@@ -1,0 +1,49 @@
+# Chae — full guide
+
+> Chae (https://chae.yuhatine.cv) is a calm, clean web reader for comics — manga, manhwa and manhua. Its tagline in Indonesian is "Tempat tenang untuk membaca komik" (a quiet place to read comics).
+
+## Features
+
+- Discover: home page with featured series, recommendations, daily popular, projects and latest updates.
+- Search and filters: search by title and filter the catalog by type, status, format, genre, theme, author and artist, with pagination.
+- Popular: rankings for today, this week and this month.
+- Collections: curated recommendation lists.
+- Series pages: cover, synopsis, rating, genres, status and the full chapter list.
+- Reader: vertical scroll and paged modes; controls hidden by default and toggled by tapping or clicking the center of the screen; a floating pill for chapter/page navigation, series list, home and reader settings (layout, auto-scroll, zoom, data saver); skip-to-first/last-page arrows; resume from last reading position.
+- Library and progress: bookmarks, reading history and progress are stored locally in the browser (localStorage and IndexedDB). No account is required and nothing is uploaded.
+- Personalization: Indonesian, English, Japanese and Spanish interface languages; monochrome (default) and neobrutalism visual styles; light and dark themes.
+
+## URL patterns
+
+- Home: https://chae.yuhatine.cv/
+- Search: https://chae.yuhatine.cv/search (supports ?page= for pagination)
+- Popular: https://chae.yuhatine.cv/popular (supports ?period=)
+- Collections: https://chae.yuhatine.cv/recommendations and https://chae.yuhatine.cv/recommendations/{slug}
+- Series: https://chae.yuhatine.cv/series/{id}
+- Reader: https://chae.yuhatine.cv/reader/{seriesId}/{chapterId}
+- Library (local, not indexed): https://chae.yuhatine.cv/library
+- Settings (local, not indexed): https://chae.yuhatine.cv/settings
+
+## Frequently asked questions
+
+### What is Chae?
+Chae is a web-based comic reader for manga, manhwa and manhua with a minimal, distraction-free interface.
+
+### Do I need an account?
+No. Library, progress and preferences are stored locally in your browser.
+
+### What languages does Chae support?
+The interface is available in Indonesian, English, Japanese and Spanish.
+
+### How does the reader work?
+Open a chapter and read by scrolling or paging. Tap or click the center of the screen to show or hide the top bar (title, chapter, page), the floating navigation pill and the skip arrows.
+
+### Where does the catalog come from?
+Catalog data is provided by an upstream source; titles, chapters and availability can change over time.
+
+## Brand
+
+- Name: Chae
+- Logo: https://chae.yuhatine.cv/chae/logo.svg
+- Social preview image: https://chae.yuhatine.cv/chae/og-image.png
+- Sitemap: https://chae.yuhatine.cv/sitemap.xml

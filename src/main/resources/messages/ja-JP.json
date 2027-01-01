@@ -374,7 +374,12 @@
     "styleMonochrome": "モノクロ",
     "styleMonochromeDescription": "落ち着いた白黒の面、細い罫線、抑制の効いたエディトリアル書体。",
     "styleNeobrutalism": "ネオブルータリズム",
-    "styleNeobrutalismDescription": "高コントラストの白黒、直角、太い罫線、オフセットシャドウ、力強い書体。"
+    "styleNeobrutalismDescription": "高コントラストの白黒、直角、太い罫線、オフセットシャドウ、力強い書体。",
+    "on": "オン",
+    "off": "オフ",
+    "interfaceLanguage": "表示言語",
+    "manualRefreshDescription": "保存した漫画の新話を今すぐ確認します。",
+    "speedValue": "{count} px/秒"
   },
   "errors": {
     "notFoundTitle": "ページが見つかりません",
@@ -403,5 +408,11 @@
     "statusRegion": "ステータス",
     "closeDialog": "ダイアログを閉じる",
     "externalNone": "外部リンクはありません"
+  },
+  "seo": {
+    "title": "Chae — 漫画を読む静かな場所",
+    "description": "Chaeは漫画を読む静かな場所です。人気の漫画・マンホワ・マンファ、おすすめコレクション、最新話を、邪魔のないクリーンなリーダーで楽しめます。アカウント不要、進捗はブラウザに保存されます。",
+    "keywords": "Chae, 漫画を読む, 漫画, マンホワ, マンファ, オンライン漫画, 最新話, 人気漫画",
+    "imageAlt": "Chaeロゴ — 漫画を読む静かな場所"
   }
 }
