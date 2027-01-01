@@ -122,7 +122,7 @@ Every variable has a safe default. Copy `.env.example` and export the values, or
 | Variable | Default | Meaning |
 | --- | --- | --- |
 | `PROXY_FILE` | `proxies.txt` | Proxy list path (project root by default) |
-| `PROXY_DIRECT` | `true` | Allow direct egress only when no proxy is configured. When at least one proxy is configured, direct egress is never used. Set to `false` to require proxies. |
+| `PROXY_DIRECT` | `true` | Allow direct egress. With no proxy configured it is the only route; with proxies configured it is the fallback after every proxy attempt fails (including proxies answering 403/407/429), so a dead proxy pool cannot empty the catalog while the upstream is reachable. Set to `false` to require proxies and never egress directly. |
 | `PROXY_COOLDOWN` | `30s` | Base cooldown after a proxy failure (extends up to 8x) |
 | `PROXY_MAX_IDLE_CONNECTIONS` | `16` | Idle connections per proxy client |
 
@@ -197,7 +197,7 @@ All JSON endpoints are under `/v1`. Success responses are `{"ok":true,"data":...
 
 | Method | Path | Purpose |
 | --- | --- | --- |
-| GET | `/` | Service metadata (JSON clients; browsers get the UI) |
+| GET | `/` | Vaadin UI by default; service metadata only for explicit JSON clients |
 | GET | `/healthz` | Liveness |
 | GET | `/readyz` | Readiness |
 | GET | `/v1/home?limit=10` | Aggregated home page |
@@ -216,7 +216,7 @@ All JSON endpoints are under `/v1`. Success responses are `{"ok":true,"data":...
 | GET | `/v1/chapters/{id}` | Chapter detail with proxy image references |
 | GET | `/cdn-img/proxy/{hash}` | Streams a validated CDN image |
 
-Root negotiation: `GET /` returns the metadata JSON for clients that do not prefer HTML (`Accept: application/json`, `*/*` or no `Accept`), while browsers (`Accept: text/html`) receive the Vaadin application. This is the only compatibility adapter created by merging the API and UI into one origin.
+Root negotiation: `GET /` returns the Vaadin application by default, including requests with no `Accept` header or `Accept: */*`, so browsers and social-media crawlers can read the HTML metadata. The service metadata JSON is returned only when a client explicitly prefers `Accept: application/json`. This is the only compatibility adapter created by merging the API and UI into one origin.
 
 ### Image privacy and security
 
@@ -241,6 +241,10 @@ Root negotiation: `GET /` returns the metadata JSON for clients that do not pref
 
 ### Reader
 
+- Clean reading surface with no permanent chrome, identical on mobile and desktop: the site header/footer are hidden and all controls start hidden. Tapping/clicking the center of the screen toggles them together (scroll and pinch gestures do not trigger the toggle; reduced-motion preferences are respected).
+- Top bar shows only the series title, chapter and page (`2/19`).
+- Floating pill at the bottom center: previous/next chapter, previous/next page, chapter list, home, and reader controls (layout, auto-scroll, zoom, Data Saver). Unavailable chapter directions are disabled.
+- Skip arrows at the bottom right, just above the pill, jump to the first/last page in both vertical and paged layouts.
 - Vertical scroll and paged layouts, LTR/RTL paged direction, width/height page fit.
 - Lazy image loading with reserved aspect ratio, per-page error + retry, first-page priority.
 - Resume banner ("Continue at page N" / "Start from the beginning") from saved per-chapter progress.
@@ -254,6 +258,8 @@ Root negotiation: `GET /` returns the metadata JSON for clients that do not pref
 
 ### Settings
 
+Settings are grouped into cards (Appearance, Language, Reader, Images and data, Library, Accessibility, Privacy and storage) with a category nav (sticky pill bar on mobile, sticky sidebar on desktop). Every row pairs a label and short description with a consistent control; boolean preferences use switch toggles with On/Off labels, the auto-scroll slider shows its value, and controls are at least 44px touch targets. Preferences save automatically to the browser.
+
 - Appearance: visual style (Monochrome default / Neobrutalism), theme (system/light/dark), reading surface (paper/ink), text size (100% / 112.5% / 125%).
 - Language: `en-US`, `id-ID`, `ja-JP`, `es-ES`.
 - Reader: layout, paged direction, page fit, auto-scroll speed, pinch zoom, keyboard shortcuts help.
@@ -261,6 +267,16 @@ Root negotiation: `GET /` returns the metadata JSON for clients that do not pref
 - Library: background refresh toggle, refresh interval (15/30/60/180 minutes), refresh now, open library.
 - Accessibility: reduced motion (system/always), contrast (normal/strong), focus guidance.
 - Privacy and storage: estimated storage usage, local-only statement, clear all local data (with confirmation), clear reader page cache.
+
+### SEO and GEO
+
+- Brand logo (monochrome rounded square with a bold white "C" and dot, like a comic panel balloon) as SVG plus PNG icons (32/180/192/512), wordmark, favicon, PWA manifest and a 1200x630 Open Graph image, shown in the site header next to "Chae.".
+- Server-rendered head metadata on every page: title, description, canonical, robots, theme-color, keywords, author, favicon and touch icon, Open Graph, Twitter Card (`summary_large_image`) and JSON-LD (`WebSite` with `SearchAction`, `Organization` with logo, `WebApplication`). Route navigation keeps `og:title`, `twitter:title`, `og:url`, canonical and the tab title in sync.
+- Metadata is dynamic per language: title, description, keywords, Open Graph/Twitter fields, `og:locale` (plus `og:locale:alternate`), JSON-LD `inLanguage` and `<html lang>` follow the selected locale (`NEXT_LOCALE` cookie, then `Accept-Language`, then `en-US`), with `hreflang` alternates for all four locales plus `x-default`.
+- `GET /` returns HTML by default (including no `Accept` or `Accept: */*`), so WhatsApp, Telegram, X and other social crawlers can parse the Open Graph/Twitter metadata; the service metadata JSON is returned only for explicit `Accept: application/json` clients.
+- `/robots.txt` allows the public site, disallows `/v1/`, `/cdn-img/`, `/library`, `/settings` and `/reader/`, and points at the sitemap. `/sitemap.xml` is generated dynamically (core pages, recommendation collections, currently popular series, each with `hreflang` alternates) and degrades to core pages when the upstream is unavailable.
+- `/llms.txt` and `/llms-full.txt` describe Chae, its features, URL patterns and FAQ for AI assistants (GEO).
+- Known limitation: per-series/chapter structured data (e.g. `ComicSeries`) is not embedded yet, because series pages render from upstream data inside Vaadin and the static shell metadata does not know which series is open.
 
 ### Localization
 
@@ -320,7 +336,7 @@ mvn -B -Pproduction -DskipTests package
 - The upstream Shinigami API is a third-party service; responses depend on its availability and are cached with bounded TTLs.
 - The image registry is in-memory: hashes issued before a restart remain resolvable only for entries re-registered by a fresh catalog/chapter response, unless the same `IMAGE_HMAC_KEY` is reused with the cached responses. Persist and reuse `IMAGE_HMAC_KEY`; the registry is repopulated as comics are fetched.
 - Browser storage is per browser/device; there is no account synchronization (matching the original product).
-- `GET /` returns the API metadata JSON or the UI depending on the `Accept` header, because both previously lived on separate origins.
+- `GET /` returns the UI by default and the API metadata JSON only for explicit JSON clients, because both previously lived on separate origins.
 - Vaadin client-side runtime behavior (auto-scroll, pinch zoom, image visibility, error retry, storage bridge) is implemented in small typed JS modules; business logic and persistence stay in Java.
 - Unknown Vaadin UI routes render the localized not-found view inside the SPA; the HTTP status is set to 404 on the initial document request.
 

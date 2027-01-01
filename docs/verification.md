@@ -143,3 +143,31 @@ After the fix, against the live upstream:
 - `WebFetch` refused arbitrary hosts in this environment; framework compatibility was verified from the published Maven Central POMs and by compiling/running the application instead of fetching documentation pages.
 - The live upstream (`api.shinigami.io` / `cdn.shinigami.gg`) was used for end-to-end smoke checks; deterministic contract tests use local fixture servers.
 - Repository visibility is managed on GitHub, not by the application.
+
+
+## 8. Update verification (2027-01-01)
+
+Changes verified before the v1.1.0 release: proxy direct-egress fallback and
+error-panel fix, reader chrome redesign (hidden-by-default top bar, floating
+navigation pill, first/last-page skip arrows), parameter-only navigation
+re-rendering (pagination, popular period tabs, series and chapter changes),
+brand logo, SEO/GEO metadata, per-language dynamic SEO with hreflang, root
+HTML-by-default negotiation for social crawlers, and the reorganized
+responsive settings page with switch toggles.
+
+| Check | Result |
+| --- | --- |
+| `mvn -B verify` | `Tests run: 72, Failures: 0, Errors: 0, Skipped: 0`, `BUILD SUCCESS` |
+| `GET /` (plain curl) | `200 text/html`, title/Open Graph/Twitter Card/JSON-LD/hreflang in initial HTML |
+| `GET /` (WhatsApp user agent) | `200 text/html` |
+| `GET /` (`Accept-Language: id-ID`) | `<html lang="id-ID">`, Indonesian title |
+| `GET /` (`Accept: application/json`) | `200` service metadata JSON |
+| `GET /v1/home?limit=2` | `200`, catalog populated |
+| `GET /v1/series?page=1..3&limit=1` | distinct first item per page |
+| `GET /robots.txt`, `/sitemap.xml` (56 URLs), `/llms.txt`, `/llms-full.txt`, `/manifest.webmanifest` | `200` |
+| `GET /settings`, `/chae/logo.svg`, `/chae/og-image.png` | `200` |
+| `GET /healthz`, `/readyz` | `200` |
+
+Reader, pagination, settings and toggle interactions were additionally
+verified with real clicks in headless Chrome against a test instance and the
+live site (mobile and desktop) during development of each change.

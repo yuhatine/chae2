@@ -18,10 +18,16 @@ paths:
   /:
     get:
       tags: [meta]
-      summary: Service metadata
+      summary: Service metadata (explicit JSON clients only)
+      description: >
+        Returns the Vaadin UI HTML by default, including requests with no
+        Accept header or Accept: */*, so social-media crawlers can read the
+        Open Graph and Twitter Card metadata. The service metadata JSON is
+        returned only when the client explicitly prefers
+        Accept: application/json.
       responses:
         "200":
-          description: Service metadata JSON
+          description: Service metadata JSON (explicit Accept: application/json only)
           content:
             application/json:
               schema:
