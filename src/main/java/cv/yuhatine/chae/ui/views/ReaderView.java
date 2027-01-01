@@ -116,6 +116,8 @@ public class ReaderView extends MainLayout implements BeforeEnterObserver {
                 : Ui.readerChapterLabel(chapter.number()));
 
         container.add(buildToolbar());
+        container.add(buildFloatingPill());
+        container.add(buildSkipArrows());
         Div notices = Dom.div("reader-notices", "container-content");
         noticeLabel = Dom.span("", "reader-notice");
         noticeLabel.setVisible(false);
@@ -142,55 +144,117 @@ public class ReaderView extends MainLayout implements BeforeEnterObserver {
     private String initializedChapterId;
 
     private Component buildToolbar() {
-        Div toolbar = Dom.div("reader-toolbar");
+        Div toolbar = Dom.div("reader-toolbar", "reader-chrome");
         Div inner = Dom.div("reader-toolbar-inner");
-        Anchor back = new Anchor("/series/" + seriesId, Ui.tr("reader.backToSeries"));
-        back.addClassName("reader-back-link");
-        inner.add(back);
-
         Div titleBlock = Dom.div("reader-title");
         String seriesTitle = series != null && series.title() != null
                 ? series.title() : Ui.tr("reader.chapterUntitled");
-        Span title = Dom.span(seriesTitle + " · " + Ui.readerChapterLabel(chapter.number()),
-                "reader-title-main");
-        titleBlock.add(title);
+        titleBlock.add(Dom.span(seriesTitle, "reader-title-main"));
+        String chapterLine = Ui.readerChapterLabel(chapter.number());
         if (chapter.title() != null && !chapter.title().isEmpty()) {
-            titleBlock.add(Dom.span(chapter.title(), "chae-meta"));
+            chapterLine += " \u00b7 " + chapter.title();
         }
+        titleBlock.add(Dom.span(chapterLine, "chae-meta", "reader-title-chapter"));
         inner.add(titleBlock);
-
         progressLabel = Dom.span(pageProgressText(), "reader-progress");
         inner.add(progressLabel);
-
-        Div actions = Dom.div("reader-toolbar-actions");
-        if (chapter.previous() != null) {
-            actions.add(new Anchor("/reader/" + seriesId + "/" + chapter.previous().id(),
-                    Ui.tr("reader.previousChapter")));
-        } else {
-            Span disabled = Dom.span(Ui.tr("reader.previousChapter"), "chae-disabled");
-            actions.add(disabled);
-        }
-        if (chapter.next() != null) {
-            actions.add(new Anchor("/reader/" + seriesId + "/" + chapter.next().id(),
-                    Ui.tr("reader.nextChapter")));
-        } else {
-            actions.add(Dom.span(Ui.tr("reader.nextChapter"), "chae-disabled"));
-        }
-        Button controls = new Button(Ui.tr("reader.controls"), event -> openControls());
-        controls.addClassName("chae-button");
-        actions.add(controls);
-        Button shortcuts = new Button(Ui.tr("reader.shortcuts"), event -> openShortcuts());
-        shortcuts.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
-        shortcuts.addClassName("chae-button");
-        actions.add(shortcuts);
-        inner.add(actions);
         toolbar.add(inner);
         return toolbar;
     }
 
+    private Component buildFloatingPill() {
+        Div pill = Dom.div("reader-pill", "reader-chrome");
+        pill.getElement().setAttribute("role", "navigation");
+        pill.getElement().setAttribute("aria-label", Ui.tr("reader.controls"));
+        if (chapter.previous() != null) {
+            Anchor prev = new Anchor("/reader/" + seriesId + "/" + chapter.previous().id(), "\u2190");
+            prev.addClassName("reader-pill-item");
+            prev.getElement().setAttribute("aria-label", Ui.tr("reader.previousChapter"));
+            prev.getElement().setAttribute("title", Ui.tr("reader.previousChapter"));
+            pill.add(prev);
+        } else {
+            Span prev = Dom.span("\u2190", "reader-pill-item", "chae-disabled");
+            prev.getElement().setAttribute("aria-label", Ui.tr("reader.previousChapter"));
+            pill.add(prev);
+        }
+        Button prevPage = new Button("\u2039", event -> stepPage(-1));
+        prevPage.addClassName("reader-pill-item");
+        prevPage.getElement().setAttribute("aria-label", Ui.tr("reader.keyPreviousPage"));
+        prevPage.getElement().setAttribute("title", Ui.tr("reader.keyPreviousPage"));
+        pill.add(prevPage);
+        Anchor seriesLink = new Anchor("/series/" + seriesId, "\u2630");
+        seriesLink.addClassName("reader-pill-item");
+        seriesLink.getElement().setAttribute("aria-label", Ui.tr("reader.backToSeries"));
+        seriesLink.getElement().setAttribute("title", Ui.tr("reader.backToSeries"));
+        pill.add(seriesLink);
+        Anchor home = new Anchor("/", "\u2302");
+        home.addClassName("reader-pill-item");
+        home.getElement().setAttribute("aria-label", Ui.tr("nav.discover"));
+        home.getElement().setAttribute("title", Ui.tr("nav.discover"));
+        pill.add(home);
+        Button controls = new Button("\u2699", event -> openControls());
+        controls.addClassName("reader-pill-item");
+        controls.getElement().setAttribute("aria-label", Ui.tr("reader.controls"));
+        controls.getElement().setAttribute("title", Ui.tr("reader.controls"));
+        pill.add(controls);
+        Button nextPage = new Button("\u203a", event -> stepPage(1));
+        nextPage.addClassName("reader-pill-item");
+        nextPage.getElement().setAttribute("aria-label", Ui.tr("reader.keyNextPage"));
+        nextPage.getElement().setAttribute("title", Ui.tr("reader.keyNextPage"));
+        pill.add(nextPage);
+        if (chapter.next() != null) {
+            Anchor next = new Anchor("/reader/" + seriesId + "/" + chapter.next().id(), "\u2192");
+            next.addClassName("reader-pill-item");
+            next.getElement().setAttribute("aria-label", Ui.tr("reader.nextChapter"));
+            next.getElement().setAttribute("title", Ui.tr("reader.nextChapter"));
+            pill.add(next);
+        } else {
+            Span next = Dom.span("\u2192", "reader-pill-item", "chae-disabled");
+            next.getElement().setAttribute("aria-label", Ui.tr("reader.nextChapter"));
+            pill.add(next);
+        }
+        return pill;
+    }
+
+    private Component buildSkipArrows() {
+        Div arrows = Dom.div("reader-skip-arrows", "reader-chrome");
+        Button up = new Button("\u2191", event -> skipToPage(1));
+        up.addClassName("reader-skip-arrow");
+        up.getElement().setAttribute("aria-label", Ui.tr("reader.firstPage"));
+        up.getElement().setAttribute("title", Ui.tr("reader.firstPage"));
+        Button down = new Button("\u2193", event -> skipToPage(Math.max(1, totalPages)));
+        down.addClassName("reader-skip-arrow");
+        down.getElement().setAttribute("aria-label", Ui.tr("reader.lastPage"));
+        down.getElement().setAttribute("title", Ui.tr("reader.lastPage"));
+        arrows.add(up, down);
+        return arrows;
+    }
+
+    private void stepPage(int delta) {
+        if ("paged".equals(layout)) {
+            if (delta > 0) {
+                nextPage();
+            } else {
+                previousPage();
+            }
+            return;
+        }
+        skipToPage(Math.max(1, Math.min(Math.max(1, totalPages), currentPage + delta)));
+    }
+
+    private void skipToPage(int page) {
+        currentPage = Math.max(1, Math.min(Math.max(1, totalPages), page));
+        if ("paged".equals(layout)) {
+            renderReaderArea();
+        } else {
+            getElement().executeJs("window.chaeReader.scrollToPage($0)", currentPage);
+        }
+        updateProgressLabel();
+        persistProgress();
+    }
+
     private String pageProgressText() {
-        return Ui.fmt("reader.pageProgress",
-                Map.of("page", currentPage, "total", Math.max(totalPages, 0)));
+        return currentPage + "/" + Math.max(totalPages, 0);
     }
 
     private void renderResume() {
@@ -253,7 +317,6 @@ public class ReaderView extends MainLayout implements BeforeEnterObserver {
         } else {
             surface.add(buildPagedPage());
             surface.add(buildPrefetch());
-            surface.add(buildPagedControls());
         }
         readerAreaHost.add(surface);
         setupReaderJs();
@@ -345,31 +408,12 @@ public class ReaderView extends MainLayout implements BeforeEnterObserver {
         return host;
     }
 
-    private Component buildPagedControls() {
-        Div controls = Dom.div("paged-controls", "container-content");
-        Button previous = new Button(Ui.tr("reader.keyPreviousPage"), event -> previousPage());
-        previous.addClassName("chae-button");
-        previous.setEnabled(currentPage > 1 || chapter.previous() != null);
-        controls.add(previous);
-        controls.add(Dom.span(pageProgressText(), "chae-meta"));
-
-        Button next;
-        if (chapter.next() != null && currentPage >= totalPages) {
-            next = new Button(Ui.tr("reader.nextChapter"), event -> gotoChapter(chapter.next().id()));
-        } else {
-            next = new Button(Ui.tr("reader.keyNextPage"), event -> nextPage());
-            next.setEnabled(currentPage < totalPages);
-        }
-        next.addClassName("chae-button");
-        controls.add(next);
-        return controls;
-    }
-
     private void setupReaderJs() {
         getElement().executeJs("delete this.dataset.chaeObserverReady;"
                 + "window.chaeReader.setupPageErrors(this);"
                 + "window.chaeReader.observePages(this);"
                 + "window.chaeReader.setupKeyboard(this);"
+                + "window.chaeReader.setupChrome(this);"
                 + "window.chaeReader.enablePinchZoom(this, $0);"
                 + "window.chaeReader.setZoom(window.chaeReader.pinch.zoom);",
                 UiState.get().preferences().pinchZoom());
@@ -460,16 +504,12 @@ public class ReaderView extends MainLayout implements BeforeEnterObserver {
 
     @ClientCallable
     public void firstPage() {
-        currentPage = 1;
-        renderReaderArea();
-        persistProgress();
+        skipToPage(1);
     }
 
     @ClientCallable
     public void lastPage() {
-        currentPage = Math.max(1, totalPages);
-        renderReaderArea();
-        persistProgress();
+        skipToPage(Math.max(1, totalPages));
     }
 
     private void gotoChapter(String id) {

@@ -380,6 +380,33 @@ const reader = {
     })
   },
 
+
+  setupChrome(element) {
+    if (!element || element.dataset.chaeChromeReady === 'true') return
+    element.dataset.chaeChromeReady = 'true'
+    const readerRoot = () => element.querySelector('.chae-reader') || element
+    let down = null
+    element.addEventListener('pointerdown', (event) => {
+      down = { x: event.clientX, y: event.clientY, time: Date.now(), id: event.pointerId }
+    }, { passive: true })
+    element.addEventListener('pointerup', (event) => {
+      if (!down || down.id !== event.pointerId) return
+      const moved = Math.hypot(event.clientX - down.x, event.clientY - down.y)
+      const elapsed = Date.now() - down.time
+      down = null
+      if (moved > 10 || elapsed > 400) return
+      const target = event.target
+      if (target && target.closest && target.closest('a, button, input, select, textarea, [role="dialog"], .reader-chrome, .reader-resume, .chae-page-error')) return
+      const width = window.innerWidth || 1
+      const height = window.innerHeight || 1
+      const centerX = event.clientX >= width * 0.3 && event.clientX <= width * 0.7
+      const centerY = event.clientY >= height * 0.2 && event.clientY <= height * 0.8
+      if (!centerX || !centerY) return
+      readerRoot().classList.toggle('chae-chrome-visible')
+    }, { passive: true })
+    element.addEventListener('pointercancel', () => { down = null }, { passive: true })
+  },
+
   setupOfflineBanner() {
     const update = () => {
       const banner = document.getElementById('chae-offline-banner')
