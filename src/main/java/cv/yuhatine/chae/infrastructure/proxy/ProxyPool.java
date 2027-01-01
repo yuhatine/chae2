@@ -24,9 +24,10 @@ import okhttp3.Request;
 import okhttp3.Response;
 
 /**
- * Rotating outbound proxy pool owning reusable OkHttp clients. A configured
- * pool never silently falls back to a direct connection; direct egress exists
- * only when the pool was explicitly built in direct mode.
+ * Rotating outbound proxy pool owning reusable OkHttp clients. Direct egress
+ * exists only when explicitly allowed; when allowed, it is also the fallback
+ * after every proxy attempt fails, so a dead proxy pool cannot empty the
+ * catalog while the upstream itself is reachable.
  */
 public class ProxyPool {
 
@@ -87,14 +88,10 @@ public class ProxyPool {
         if (!entries.isEmpty()) {
             installSocksAuthenticator();
         }
-        if (entries.isEmpty()) {
-            if (!config.allowDirect()) {
-                throw new ProxyException(ProxyError.PROXY_REQUIRED);
-            }
-            this.direct = buildDirectClient(timeout, maxIdle, config);
-        } else {
-            this.direct = null;
+        if (entries.isEmpty() && !config.allowDirect()) {
+            throw new ProxyException(ProxyError.PROXY_REQUIRED);
         }
+        this.direct = config.allowDirect() ? buildDirectClient(timeout, maxIdle, config) : null;
     }
 
     private static void installSocksAuthenticator() {
@@ -225,6 +222,9 @@ public class ProxyPool {
                 return new Handle(entry.client, entry.endpoint);
             }
         }
+        if (direct != null) {
+            return new Handle(direct, null);
+        }
         throw new ProxyException(ProxyError.NO_HEALTHY_PROXY);
     }
 
@@ -303,6 +303,11 @@ public class ProxyPool {
                     sleepBackoff(attempt);
                     continue;
                 }
+                if (proxyFailure && direct != null && idempotent(request)) {
+                    markFailure(handle.endpoint());
+                    response.close();
+                    break;
+                }
                 markSuccess(handle.endpoint());
                 return response;
             } catch (IOException ex) {
@@ -315,6 +320,13 @@ public class ProxyPool {
                     sleepBackoff(attempt);
                 }
             }
+        }
+        if (direct != null && !entries.isEmpty() && idempotent(request)) {
+            okhttp3.Call call = direct.newCall(request);
+            if (callTimeout != null && !callTimeout.isZero()) {
+                call.timeout().timeout(callTimeout.toMillis(), TimeUnit.MILLISECONDS);
+            }
+            return call.execute();
         }
         throw last == null ? new IOException("outbound request failed") : last;
     }

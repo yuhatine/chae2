@@ -124,4 +124,20 @@ class ProxyPoolTest {
             assertThat(direct.requests.get()).isEqualTo(1);
         }
     }
+
+    @Test
+    void fallsBackToDirectWhenEveryProxyFailsAndDirectIsAllowed() throws Exception {
+        try (FakeProxy blocked = new FakeProxy(403, "");
+                FakeProxy origin = new FakeProxy(200, "{\"retcode\":0,\"data\":[1]}")) {
+            ProxyPool pool = new ProxyPool(List.of(endpoint(blocked.port(), 1)), config(true));
+            Request request = new Request.Builder()
+                    .url("http://127.0.0.1:" + origin.port() + "/v1/manga/list").get().build();
+            try (Response response = pool.execute(request, 1, Duration.ofSeconds(5))) {
+                assertThat(response.code()).isEqualTo(200);
+                assertThat(response.body().string()).contains("\"data\":[1]");
+            }
+            assertThat(blocked.requests.get()).isEqualTo(1);
+            assertThat(origin.requests.get()).isEqualTo(1);
+        }
+    }
 }

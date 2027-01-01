@@ -16,7 +16,11 @@ public class ErrorPanel extends Div {
     }
 
     public ErrorPanel(Throwable error, Runnable retry, boolean compact) {
-        addClassName(compact ? "chae-error-compact" : "state-panel chae-state-panel");
+        if (compact) {
+            addClassName("chae-error-compact");
+        } else {
+            addClassNames("state-panel", "chae-state-panel");
+        }
         getElement().setAttribute("role", "alert");
         H2 title = new H2(Ui.errorTitle(error));
         title.addClassName("chae-state-title");
