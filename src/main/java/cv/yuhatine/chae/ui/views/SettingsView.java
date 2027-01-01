@@ -4,12 +4,10 @@ import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
-import com.vaadin.flow.component.checkbox.Checkbox;
 import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.html.Anchor;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Span;
-import com.vaadin.flow.component.radiobutton.RadioButtonGroup;
 import com.vaadin.flow.component.select.Select;
 import com.vaadin.flow.component.slider.IntegerSlider;
 import com.vaadin.flow.router.Route;
@@ -47,14 +45,17 @@ public class SettingsView extends MainLayout {
     protected Component buildContent() {
         setPageTitle(Ui.tr("settings.title"));
         UiState state = UiState.get();
-        Div container = Dom.div("container-content", "chae-page");
+        Div container = Dom.div("container-content", "chae-page", "settings-page");
         container.add(new PageHeader(Ui.tr("settings.title"), Ui.tr("settings.description")));
-        container.add(Dom.p(Ui.tr("settings.saveStatus"), "chae-meta"));
+        Div saveStatus = Dom.div("settings-save-status");
+        saveStatus.add(Dom.span("", "settings-save-dot"));
+        saveStatus.add(Dom.span(Ui.tr("settings.saveStatus")));
+        container.add(saveStatus);
 
         Div layout = Dom.div("settings-layout");
         Div nav = Dom.div("settings-nav");
         for (String[] section : sections) {
-            nav.add(new Anchor("#" + section[0], Ui.tr(section[1])));
+            nav.add(new Anchor("#setting-" + section[0], Ui.tr(section[1])));
         }
         layout.add(nav);
 
@@ -75,8 +76,10 @@ public class SettingsView extends MainLayout {
         String[] meta = sections.stream().filter(item -> item[0].equals(id)).findFirst().orElse(null);
         Div section = Dom.div("settings-section");
         section.setId("setting-" + id);
-        section.add(Dom.h2(Ui.tr(meta[1]), "chae-section-title"));
-        section.add(Dom.p(Ui.tr(meta[2]), "chae-muted"));
+        Div head = Dom.div("settings-section-head");
+        head.add(Dom.h2(Ui.tr(meta[1]), "chae-section-title"));
+        head.add(Dom.p(Ui.tr(meta[2]), "chae-muted"));
+        section.add(head);
         section.add(body);
         return section;
     }
@@ -85,33 +88,39 @@ public class SettingsView extends MainLayout {
         Preferences prefs = state.preferences();
         Div host = Dom.div("settings-rows");
 
-        RadioButtonGroup<String> style = new RadioButtonGroup<>();
-        style.setLabel(Ui.tr("settings.visualStyle"));
-        style.setItems("monochrome", "neobrutalism");
-        style.setItemLabelGenerator(value -> "monochrome".equals(value)
-                ? Ui.tr("settings.styleMonochrome") : Ui.tr("settings.styleNeobrutalism"));
-        style.setValue(prefs.visualStyle());
-        style.addClassName("style-radio");
-        style.addValueChangeListener(event -> {
-            if (event.getValue() != null) {
-                UiState.get().setPreferences(UiState.get().preferences()
-                        .withVisualStyle(event.getValue()));
-            }
-        });
         Div styleBlock = Dom.div("style-options");
-        styleBlock.add(style);
+        List<Div> styleCards = new ArrayList<>();
+        List<Span> styleBadges = new ArrayList<>();
         for (String value : List.of("monochrome", "neobrutalism")) {
             Div option = Dom.div("style-option");
-            option.getElement().setAttribute("data-selected",
-                    Boolean.toString(value.equals(prefs.visualStyle())));
-            option.add(Dom.span(Ui.tr("monochrome".equals(value)
+            boolean selected = value.equals(prefs.visualStyle());
+            option.getElement().setAttribute("data-selected", Boolean.toString(selected));
+            option.getElement().setAttribute("role", "button");
+            option.getElement().setAttribute("tabindex", "0");
+            option.getElement().setAttribute("aria-pressed", Boolean.toString(selected));
+            option.getElement().setAttribute("aria-label", Ui.tr("monochrome".equals(value)
+                    ? "settings.styleMonochrome" : "settings.styleNeobrutalism"));
+            Div optionHead = Dom.div("style-option-head");
+            optionHead.add(Dom.span(Ui.tr("monochrome".equals(value)
                     ? "settings.styleMonochrome" : "settings.styleNeobrutalism"), "style-option-title"));
-            if (value.equals(prefs.visualStyle())) {
-                option.add(Dom.span(Ui.tr("settings.styleSelected"), "chae-meta"));
-            }
+            Span badge = Dom.span(Ui.tr("settings.styleSelected"), "style-option-badge");
+            badge.setVisible(selected);
+            optionHead.add(badge);
+            option.add(optionHead);
             option.add(Dom.p(Ui.tr("monochrome".equals(value)
                     ? "settings.styleMonochromeDescription" : "settings.styleNeobrutalismDescription"),
                     "chae-meta"));
+            option.addClickListener(event -> {
+                UiState.get().setPreferences(UiState.get().preferences().withVisualStyle(value));
+                for (int i = 0; i < styleCards.size(); i++) {
+                    boolean now = List.of("monochrome", "neobrutalism").get(i).equals(value);
+                    styleCards.get(i).getElement().setAttribute("data-selected", Boolean.toString(now));
+                    styleCards.get(i).getElement().setAttribute("aria-pressed", Boolean.toString(now));
+                    styleBadges.get(i).setVisible(now);
+                }
+            });
+            styleCards.add(option);
+            styleBadges.add(badge);
             styleBlock.add(option);
         }
         host.add(settingRow(Ui.tr("settings.visualStyle"),
@@ -159,8 +168,7 @@ public class SettingsView extends MainLayout {
             }
         });
         select.setId("setting-language");
-        return wrap(settingRow(Ui.tr("settings.language"),
-                Ui.tr("settings.languageDescription"), select));
+        return wrap(settingRow(Ui.tr("settings.interfaceLanguage"), null, select));
     }
 
     private Div wrap(Component component) {
@@ -199,16 +207,21 @@ public class SettingsView extends MainLayout {
         speed.setMax(240);
         speed.setStep(10);
         speed.setValue(prefs.autoScrollSpeed());
-        speed.setWidth("16rem");
+        speed.addClassName("settings-slider");
+        Span speedValue = Dom.span(Ui.fmt("settings.speedValue",
+                Map.of("count", prefs.autoScrollSpeed())), "settings-slider-value");
         speed.addValueChangeListener(event -> {
             Integer value = event.getValue();
             if (value != null) {
+                speedValue.setText(Ui.fmt("settings.speedValue", Map.of("count", value)));
                 UiState.get().setPreferences(UiState.get().preferences()
                         .withAutoScrollSpeed(value));
             }
         });
+        Div speedWrap = Dom.div("settings-slider-wrap");
+        speedWrap.add(speed, speedValue);
         host.add(settingRow(Ui.tr("settings.autoScrollSpeed"),
-                Ui.tr("settings.autoScrollDescription"), speed));
+                Ui.tr("settings.autoScrollDescription"), speedWrap));
 
         host.add(settingRow(Ui.tr("settings.pinchZoom"),
                 Ui.tr("settings.pinchZoomDescription"), checkbox(Ui.tr("settings.pinchZoom"), prefs.pinchZoom(), value ->
@@ -226,21 +239,31 @@ public class SettingsView extends MainLayout {
     private Component dataSection(UiState state) {
         Preferences prefs = state.preferences();
         Div host = Dom.div("settings-rows");
-        host.add(settingRow(Ui.tr("settings.dataSaver"),
-                Ui.tr("settings.dataSaverDescription"), checkbox(Ui.tr("settings.dataSaver"), prefs.dataSaver(), value ->
-                        UiState.get().setPreferences(UiState.get().preferences()
-                                .withDataSaver(Boolean.TRUE.equals(value))))));
-
         Map<String, String> prefetch = new LinkedHashMap<>();
         prefetch.put("0", Ui.tr("settings.prefetchNone"));
         prefetch.put("1", Ui.tr("settings.prefetchOne"));
         prefetch.put("2", Ui.tr("settings.prefetchTwo"));
         prefetch.put("3", Ui.tr("settings.prefetchThree"));
         Select<String> prefetchSelect = select(prefetch,
-                Integer.toString(prefs.dataSaver() ? 0 : prefs.prefetch()), value ->
-                        UiState.get().setPreferences(UiState.get().preferences()
-                                .withPrefetch(Integer.parseInt(value))));
+                Integer.toString(prefs.dataSaver() ? 0 : prefs.prefetch()), value -> {
+                        if (!UiState.get().preferences().dataSaver()) {
+                            UiState.get().setPreferences(UiState.get().preferences()
+                                    .withPrefetch(Integer.parseInt(value)));
+                        }
+                });
         prefetchSelect.setEnabled(!prefs.dataSaver());
+        host.add(settingRow(Ui.tr("settings.dataSaver"),
+                Ui.tr("settings.dataSaverDescription"), checkbox(Ui.tr("settings.dataSaver"), prefs.dataSaver(), value -> {
+                        UiState.get().setPreferences(UiState.get().preferences()
+                                .withDataSaver(Boolean.TRUE.equals(value)));
+                        prefetchSelect.setEnabled(!Boolean.TRUE.equals(value));
+                        if (Boolean.TRUE.equals(value)) {
+                            prefetchSelect.setValue("0");
+                        } else {
+                            prefetchSelect.setValue(Integer.toString(
+                                    UiState.get().preferences().prefetch()));
+                        }
+                })));
         host.add(settingRow(Ui.tr("settings.prefetch"),
                 Ui.tr("settings.prefetchDescription"), prefetchSelect));
         return host;
@@ -282,7 +305,7 @@ public class SettingsView extends MainLayout {
         Div actions = Dom.div("settings-inline-actions");
         actions.add(refreshNow, openLibrary);
         host.add(settingRow(Ui.tr("settings.manualRefresh"),
-                Ui.tr("settings.libraryDescription"), actions));
+                Ui.tr("settings.manualRefreshDescription"), actions));
         return host;
     }
 
@@ -319,13 +342,12 @@ public class SettingsView extends MainLayout {
                 Ui.tr("settings.storageUsageDescription"), usage));
         BrowserStore.showStorageUsage(usage.getElement(), Ui.tr("settings.storageUnavailable"));
 
-        host.add(settingRow(Ui.tr("settings.privacy"), null,
-                Dom.span(Ui.tr("common.localOnly"), "chae-meta")));
-
         Button clearData = new Button(Ui.tr("settings.clearData"), event -> confirmClearData());
         clearData.addClassName("chae-button");
-        host.add(settingRow(Ui.tr("settings.clearData"),
-                Ui.tr("settings.clearDataDescription"), clearData));
+        Div clearRow = settingRow(Ui.tr("settings.clearData"),
+                Ui.tr("settings.clearDataDescription"), clearData);
+        clearRow.addClassName("setting-row-danger");
+        host.add(clearRow);
 
         Button clearCache = new Button(Ui.tr("settings.clearCache"), event -> {
             UI ui = UI.getCurrent();
@@ -424,11 +446,32 @@ public class SettingsView extends MainLayout {
         return select;
     }
 
-    private Checkbox checkbox(String label, boolean value, Consumer<Boolean> onChange) {
-        Checkbox checkbox = new Checkbox();
-        checkbox.setAriaLabel(label);
-        checkbox.setValue(value);
-        checkbox.addValueChangeListener(event -> onChange.accept(Boolean.TRUE.equals(event.getValue())));
-        return checkbox;
+    private Component checkbox(String label, boolean value, Consumer<Boolean> onChange) {
+        boolean[] checked = {value};
+        Span knob = Dom.span("", "settings-switch-knob");
+        knob.getElement().setAttribute("aria-hidden", "true");
+        Span track = Dom.span("", "settings-switch-track");
+        track.getElement().setAttribute("aria-hidden", "true");
+        track.add(knob);
+        Span stateLabel = Dom.span(Ui.tr(value ? "settings.on" : "settings.off"),
+                "settings-switch-state");
+
+        Button toggle = new Button();
+        toggle.addClassName("settings-switch");
+        toggle.getElement().setAttribute("role", "switch");
+        toggle.getElement().setAttribute("aria-label", label);
+        toggle.getElement().setAttribute("aria-checked", Boolean.toString(value));
+        if (value) {
+            toggle.addClassName("is-on");
+        }
+        toggle.getElement().appendChild(track.getElement(), stateLabel.getElement());
+        toggle.addClickListener(event -> {
+            checked[0] = !checked[0];
+            toggle.getElement().setAttribute("aria-checked", Boolean.toString(checked[0]));
+            toggle.getElement().getClassList().set("is-on", checked[0]);
+            stateLabel.setText(Ui.tr(checked[0] ? "settings.on" : "settings.off"));
+            onChange.accept(checked[0]);
+        });
+        return toggle;
     }
 }
